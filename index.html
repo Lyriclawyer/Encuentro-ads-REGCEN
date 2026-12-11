@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,900;1,900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
     
-    <!-- FIREBASE SDK CON TUS CREDENCIALES -->
+    <!-- FIREBASE SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, getDocs, doc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -24,11 +24,9 @@
             measurementId: "G-JNY7LK9W9L"
         };
 
-        // Inicializar Firebase
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         
-        // Exponer globalmente para el HTML
         window.db = db;
         window.firebaseCollection = collection;
         window.firebaseGetDocs = getDocs;
@@ -36,18 +34,17 @@
         window.firebaseSetDoc = setDoc;
         window.firebaseUpdateDoc = updateDoc;
         
-        // Avisar que Firebase está listo
         window.dispatchEvent(new Event('firebaseReady'));
     </script>
 
     <style>
         :root {
             --neon-cyan: #00f3ff;
-            --dark-bg: #000000;
-            --sw-gray: #151515;
-            --sw-border: rgba(255, 255, 255, 0.15);
+            --dark-bg: #050505;
+            --sw-gray: #121212;
+            --sw-border: rgba(255, 255, 255, 0.1);
             --text-bright: #ffffff;
-            --text-muted: #999999;
+            --text-muted: #a0a0a0;
             --gold: #fade4b;
             --accent-color: var(--neon-cyan);
             --faction-glow: rgba(0, 243, 255, 0.3);
@@ -66,10 +63,11 @@
             position: relative;
         }
 
+        /* Scanlines effect */
         body::before {
             content: " "; display: block; position: fixed;
             top: 0; left: 0; bottom: 0; right: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 243, 255, 0.01) 50%);
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 243, 255, 0.02) 50%);
             z-index: 99; background-size: 100% 4px; pointer-events: none;
         }
 
@@ -80,35 +78,56 @@
             filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.8));
         }
 
+        /* Botón flotante para volver al inicio */
+        .home-fab {
+            position: fixed; top: 20px; left: 20px; z-index: 1000;
+            width: 60px; height: 60px; border-radius: 50%;
+            background: rgba(0,0,0,0.7); border: 2px solid var(--accent-color);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 15px var(--faction-glow);
+            overflow: hidden;
+        }
+        .home-fab img { width: 80%; height: 80%; object-fit: contain; }
+        .home-fab:hover { transform: scale(1.1) rotate(5deg); box-shadow: 0 0 25px var(--accent-color); background: #000; }
+        .home-fab::after { content: '\f015'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; opacity: 0; color: var(--accent-color); transition: 0.3s; }
+        .home-fab:hover img { opacity: 0; }
+        .home-fab:hover::after { opacity: 1; font-size: 1.5rem; }
+
         #hyperspace { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
         #flash-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #ffffff; opacity: 0; z-index: 9999; pointer-events: none; transition: opacity 0.1s ease; }
 
-        .app-section { display: none; height: 100vh; width: 100vw; padding: 100px 20px 40px 20px; max-width: 1200px; margin: 0 auto; position: relative; z-index: 10; overflow-y: auto; }
+        .app-section { display: none; height: 100vh; width: 100vw; padding: 100px 20px 40px 20px; max-width: 1200px; margin: 0 auto; position: relative; z-index: 10; overflow-y: auto; scroll-behavior: smooth;}
         #hero-section { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 20px; max-width: 100vw; height: 100vh; position: relative; z-index: 5; }
         
-        .hero-title { font-size: 4.5rem; line-height: 0.9; margin-bottom: 15px; }
+        .hero-title { font-size: 4.5rem; line-height: 0.9; margin-bottom: 15px; animation: floatText 4s ease-in-out infinite; }
         .hero-slogan { font-size: 1.5rem; color: var(--text-bright); font-style: italic; margin-bottom: 40px; font-weight: 500; }
         
-        .btn-sw { background: var(--gold); border: none; color: #000000; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 0.85rem; text-transform: uppercase; padding: 14px 35px; cursor: pointer; letter-spacing: 1px; border-radius: 25px; transition: all 0.3s ease; }
-        .btn-sw:hover { background: #ffffff; transform: scale(1.05); box-shadow: 0 0 15px rgba(255,255,255,0.3); }
+        @keyframes floatText { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        .btn-sw { background: var(--gold); border: none; color: #000000; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 0.85rem; text-transform: uppercase; padding: 14px 35px; cursor: pointer; letter-spacing: 1px; border-radius: 25px; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .btn-sw:hover { background: #ffffff; transform: scale(1.05) translateY(-2px); box-shadow: 0 10px 20px rgba(255,255,255,0.2); }
+        .btn-sw:active { transform: scale(0.95); }
         .btn-sw:disabled { background: #555; color: #888; cursor: not-allowed; transform: none; box-shadow: none; }
         .btn-outline { background: transparent; border: 2px solid var(--accent-color); color: var(--accent-color); }
         .btn-outline:hover { background: var(--accent-color); color: #000; }
 
-        .form-container { background: var(--sw-gray); border: 1px solid var(--sw-border); border-radius: 16px; padding: 30px; max-width: 500px; margin: 0 auto; box-shadow: 0 0 40px rgba(0,0,0,0.8); }
+        .form-container { background: var(--sw-gray); border: 1px solid var(--sw-border); border-radius: 16px; padding: 30px; max-width: 500px; margin: 0 auto; box-shadow: 0 10px 40px rgba(0,0,0,0.8); transition: box-shadow 0.3s; }
+        .form-container:hover { box-shadow: 0 10px 50px rgba(0,243,255,0.1); }
         .form-header { text-align: center; margin-bottom: 25px; }
         .form-header h2 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.5rem; color: var(--accent-color); margin-bottom: 5px; }
         .form-header p { color: var(--text-muted); font-size: 0.9rem; }
         
         .form-group { margin-bottom: 20px; }
-        .form-label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; }
-        .form-input, .form-select { width: 100%; background: #000; border: 1px solid var(--sw-border); padding: 12px 16px; color: #ffffff; font-family: 'Rajdhani', sans-serif; font-size: 1rem; border-radius: 8px; transition: border-color 0.3s ease; }
-        .form-input:focus, .form-select:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 10px var(--faction-glow); }
+        .form-label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; transition: color 0.3s; }
+        .form-input, .form-select { width: 100%; background: #000; border: 1px solid var(--sw-border); padding: 12px 16px; color: #ffffff; font-family: 'Rajdhani', sans-serif; font-size: 1rem; border-radius: 8px; transition: all 0.3s ease; }
+        .form-input:focus, .form-select:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 15px var(--faction-glow); }
+        .form-group:focus-within .form-label { color: var(--accent-color); }
         .form-select option { background: #151515; color: #fff; }
 
-        /* Dashboard Admin Estilo Excel */
+        /* Dashboard Admin */
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 25px; }
-        .stat-card { background: var(--sw-gray); border: 1px solid var(--sw-border); border-radius: 12px; padding: 15px; text-align: center; }
+        .stat-card { background: var(--sw-gray); border: 1px solid var(--sw-border); border-radius: 12px; padding: 15px; text-align: center; transition: transform 0.3s, box-shadow 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,243,255,0.1); border-color: rgba(0,243,255,0.3); }
         .stat-card h4 { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
         .stat-card .value { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.8rem; color: var(--accent-color); }
         
@@ -116,6 +135,7 @@
         .admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 1200px; }
         .admin-table th, .admin-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--sw-border); border-right: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
         .admin-table th { background: #1a1a1a; color: var(--accent-color); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px; position: sticky; top: 0; z-index: 2; border-bottom: 2px solid var(--accent-color);}
+        .admin-table tr { transition: background 0.2s; }
         .admin-table tr:hover { background: rgba(0, 243, 255, 0.05); }
         .admin-table td:last-child, .admin-table th:last-child { border-right: none; }
         
@@ -144,7 +164,9 @@
             box-shadow: 0 0 30px var(--team-glow, var(--faction-glow));
             border: 2px solid var(--team-color, var(--accent-color));
             display: flex; flex-direction: column;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
+        .credential-card:hover { transform: translateY(-5px) scale(1.02); }
         .credential-card::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.05), transparent); transform: rotate(45deg); animation: shine 4s infinite; pointer-events: none; }
         @keyframes shine { 0% { transform: translateX(-100%) rotate(45deg); } 100% { transform: translateX(100%) rotate(45deg); } }
         
@@ -152,57 +174,94 @@
         .cred-header img { height: 35px; object-fit: contain; }
         .cred-header span { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.1rem; color: #fff; letter-spacing: 1px; }
         
-        .cred-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; align-items: center; }
+        .cred-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
         
-        .team-symbol { font-size: 3rem; color: var(--team-color, var(--accent-color)); margin-bottom: 10px; text-shadow: 0 0 15px var(--team-glow, var(--faction-glow)); }
-        .team-name { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.2rem; color: var(--team-color, var(--accent-color)); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; }
+        /* Holograma de Equipo */
+        .hologram-container {
+            width: 140px; height: 140px; margin-bottom: 15px; position: relative;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+        }
+        .hologram-ring {
+            position: absolute; border-radius: 50%; border: 2px dashed var(--team-color, var(--accent-color));
+            opacity: 0.5; animation: spin 10s linear infinite;
+        }
+        .hologram-ring.outer { width: 100%; height: 100%; animation-duration: 15s; }
+        .hologram-ring.inner { width: 80%; height: 80%; animation-direction: reverse; animation-duration: 8s; opacity: 0.3; }
+        .hologram-icon {
+            font-size: 4rem; color: var(--team-color, var(--accent-color));
+            text-shadow: 0 0 20px var(--team-glow, var(--faction-glow)), 0 0 40px var(--team-color, var(--accent-color));
+            animation: pulseIcon 2s infinite alternate; z-index: 2;
+        }
+        .hologram-scanner {
+            position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            background: var(--team-color, var(--accent-color)); box-shadow: 0 0 10px var(--team-color, var(--accent-color));
+            animation: scan 2s linear infinite; border-radius: 2px; opacity: 0.8;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes scan { 0% { top: 0; } 50% { top: 100%; } 100% { top: 0; } }
+        @keyframes pulseIcon { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.1); opacity: 1; } }
+
+        .team-name { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.2rem; color: var(--team-color, var(--accent-color)); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; text-shadow: 0 0 10px var(--team-glow); }
         
-        .qr-container { background: #fff; padding: 8px; border-radius: 8px; display: inline-block; margin-bottom: 15px; min-width: 156px; min-height: 156px;}
-        .qr-container img { display:block; width: 140px; height: 140px; }
+        .barcode-container { background: #fff; padding: 8px 15px; border-radius: 6px; margin-bottom: 15px; display: inline-block; }
+        .barcode-lines { height: 25px; width: 120px; background: repeating-linear-gradient(to right, #000, #000 2px, #fff 2px, #fff 4px, #000 4px, #000 5px, #fff 5px, #fff 8px, #000 8px, #000 10px, #fff 10px, #fff 12px); }
         
         .cred-user-name { font-size: 1.3rem; font-weight: 700; margin-bottom: 5px; line-height: 1.1; }
         .cred-user-origin { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
-        .cred-user-code { font-family: monospace; color: #000; background: var(--team-color, var(--accent-color)); font-weight: bold; font-size: 1rem; letter-spacing: 1px; padding: 4px 12px; border-radius: 6px; display: inline-block; }
+        .cred-user-code { font-family: monospace; color: #000; background: var(--team-color, var(--accent-color)); font-weight: bold; font-size: 1rem; letter-spacing: 1px; padding: 4px 12px; border-radius: 6px; display: inline-block; box-shadow: 0 0 10px var(--team-glow); }
 
-        .event-info-card { background: var(--sw-gray); border: 1px solid var(--sw-border); border-radius: 16px; padding: 25px; }
-        .event-info-card h3 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.2rem; color: var(--accent-color); text-transform: uppercase; margin-bottom: 15px; border-bottom: 1px solid var(--sw-border); padding-bottom: 10px; }
+        .event-info-card { background: var(--sw-gray); border: 1px solid var(--sw-border); border-radius: 16px; padding: 25px; transition: box-shadow 0.3s; }
+        .event-info-card:hover { box-shadow: 0 5px 20px rgba(0,0,0,0.4); border-color: rgba(250, 222, 75, 0.3); }
+        .event-info-card h3 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.2rem; color: var(--accent-color); text-transform: uppercase; margin-bottom: 15px; border-bottom: 1px solid var(--sw-border); padding-bottom: 10px; display: flex; align-items: center; gap: 10px; }
         .event-detail { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 15px; }
         .event-detail i { font-size: 1.2rem; color: var(--gold); margin-top: 3px; width: 20px; text-align: center; }
         .event-detail div strong { display: block; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
         .event-detail div span { font-size: 1.05rem; color: var(--text-bright); }
 
+        /* Mapa */
+        .map-container { margin-top: 15px; border-radius: 12px; overflow: hidden; border: 1px solid var(--sw-border); height: 200px; width: 100%; position: relative; }
+        .map-container iframe { width: 100%; height: 100%; border: none; filter: grayscale(80%) contrast(120%) invert(90%) hue-rotate(180deg); transition: filter 0.3s; }
+        .map-container:hover iframe { filter: grayscale(0%) contrast(100%) invert(0%) hue-rotate(0deg); }
+
         /* Temporizador */
-        .countdown-container { text-align: center; margin: 20px auto; max-width: 900px; padding: 20px; background: rgba(0,0,0,0.5); border-radius: 12px; border: 1px dashed var(--sw-border); }
+        .countdown-container { text-align: center; margin: 20px auto; max-width: 900px; padding: 20px; background: rgba(0,0,0,0.5); border-radius: 12px; border: 1px dashed var(--sw-border); transition: border-color 0.3s; }
+        .countdown-container:hover { border-color: var(--accent-color); }
         .countdown-title { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.2rem; color: var(--gold); margin-bottom: 15px; text-transform: uppercase; }
         .countdown-timer { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
-        .time-box { background: var(--sw-gray); border: 1px solid var(--accent-color); padding: 10px 15px; border-radius: 8px; min-width: 70px; box-shadow: 0 0 15px var(--faction-glow); }
+        .time-box { background: var(--sw-gray); border: 1px solid var(--accent-color); padding: 10px 15px; border-radius: 8px; min-width: 70px; box-shadow: 0 0 15px var(--faction-glow); transition: transform 0.2s; }
+        .time-box:hover { transform: scale(1.05); }
         .time-box .num { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.8rem; color: #fff; display: block; line-height: 1; }
         .time-box .label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
 
         /* Talleres */
         .section-subtitle { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.3rem; color: var(--gold); text-transform: uppercase; margin: 30px auto 15px auto; max-width: 900px; border-left: 4px solid var(--accent-color); padding-left: 10px; }
-        .workshop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; max-width: 900px; margin: 0 auto; }
+        .workshop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; max-width: 900px; margin: 0 auto; }
         .workshop-card { background: var(--sw-gray); border: 1px solid var(--sw-border); border-radius: 12px; padding: 15px; transition: all 0.3s ease; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
-        .workshop-card:hover { border-color: var(--accent-color); transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
-        .workshop-card.selected { border-color: var(--gold); box-shadow: 0 0 20px rgba(250,222,75,0.3); }
-        .workshop-card.full { opacity: 0.5; filter: grayscale(1); pointer-events: none; }
-        .workshop-title { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 0.95rem; color: var(--accent-color); margin-bottom: 8px; }
-        .workshop-capacity { font-size: 0.75rem; font-weight: 700; margin-bottom: 8px; text-align: right; color: var(--text-muted); }
+        .workshop-card:hover { border-color: var(--accent-color); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .workshop-card.selected { border-color: var(--gold); box-shadow: 0 0 20px rgba(250,222,75,0.2); background: rgba(250,222,75,0.02); }
+        .workshop-card.full { opacity: 0.6; filter: grayscale(1); pointer-events: none; }
+        .workshop-title { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.05rem; color: var(--accent-color); margin-bottom: 5px; }
+        .workshop-desc { font-size: 0.8rem; color: var(--text-muted); font-style: italic; margin-bottom: 12px; line-height: 1.3; }
+        .workshop-capacity { font-size: 0.75rem; font-weight: 700; margin-bottom: 5px; text-align: right; color: var(--text-muted); }
         .capacity-bar { width: 100%; height: 4px; background: #333; border-radius: 2px; overflow: hidden; margin-bottom: 10px; }
-        .capacity-fill { height: 100%; background: var(--neon-cyan); width: 0%; transition: width 0.3s; }
-        .btn-select-ws { background: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); padding: 6px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.75rem; transition: all 0.3s; width: 100%; }
+        .capacity-fill { height: 100%; background: var(--neon-cyan); width: 0%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-select-ws { background: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); padding: 8px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.8rem; transition: all 0.3s; width: 100%; }
         .btn-select-ws:hover { background: var(--accent-color); color: #000; }
-        .btn-select-ws.selected-btn { background: var(--gold); border-color: var(--gold); color: #000; cursor: default; }
+        .btn-select-ws.selected-btn { background: var(--gold); border-color: var(--gold); color: #000; cursor: default; box-shadow: 0 0 10px rgba(250,222,75,0.4); }
         .btn-select-ws:disabled { border-color: #555; color: #555; cursor: not-allowed; background: transparent; }
 
         /* Staff */
         .staff-form { max-width: 900px; margin: 0 auto; background: var(--sw-gray); border: 1px solid var(--sw-border); border-radius: 12px; padding: 20px; }
-        .staff-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 15px; }
-        .staff-option { background: #000; border: 1px solid var(--sw-border); padding: 15px; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s ease; }
-        .staff-option:hover { border-color: var(--accent-color); }
-        .staff-option.selected { border-color: var(--gold); background: rgba(250,222,75,0.05); }
-        .staff-option i { font-size: 1.5rem; color: var(--accent-color); margin-bottom: 10px; display: block; }
-        .staff-option span { font-weight: 700; font-size: 0.9rem; text-transform: uppercase; }
+        .staff-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .staff-option { background: #000; border: 1px solid var(--sw-border); padding: 15px; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; }
+        .staff-option:hover { border-color: var(--accent-color); transform: translateY(-3px); }
+        .staff-option.selected { border-color: var(--gold); background: rgba(250,222,75,0.05); box-shadow: 0 0 15px rgba(250,222,75,0.15); }
+        .staff-option i { font-size: 1.8rem; color: var(--accent-color); margin-bottom: 10px; display: block; transition: transform 0.3s; }
+        .staff-option:hover i { transform: scale(1.2); }
+        .staff-option span { font-weight: 700; font-size: 1rem; text-transform: uppercase; margin-bottom: 5px; }
+        .staff-desc { font-size: 0.75rem; color: var(--text-muted); font-style: italic; }
 
         /* --- VALIDACIÓN DE DATOS (QR) REDISEÑADO --- */
         #validation-section { display: none; align-items: center; justify-content: center; height: 100vh; padding: 20px; }
@@ -254,30 +313,32 @@
         .val-tag { background: rgba(0,243,255,0.1); border: 1px solid var(--neon-cyan); color: var(--neon-cyan); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; }
 
         /* Chat IA Flotante */
-        .chat-fab { position: fixed; bottom: 30px; right: 20px; background: var(--accent-color); color: #000; width: 60px; height: 60px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 4px 15px rgba(0,243,255,0.4); cursor: pointer; z-index: 1000; transition: transform 0.3s; }
-        .chat-fab:hover { transform: scale(1.1); }
-        .chat-window { position: fixed; bottom: 100px; right: 20px; width: 350px; max-width: calc(100vw - 40px); height: 500px; max-height: calc(100vh - 120px); background: var(--sw-gray); border: 2px solid var(--accent-color); border-radius: 16px; display: none; flex-direction: column; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.8); overflow: hidden; }
+        .chat-fab { position: fixed; bottom: 30px; right: 20px; background: var(--accent-color); color: #000; width: 60px; height: 60px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 4px 15px rgba(0,243,255,0.4); cursor: pointer; z-index: 1000; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .chat-fab:hover { transform: scale(1.1) rotate(10deg); }
+        .chat-window { position: fixed; bottom: 100px; right: 20px; width: 350px; max-width: calc(100vw - 40px); height: 500px; max-height: calc(100vh - 120px); background: var(--sw-gray); border: 2px solid var(--accent-color); border-radius: 16px; display: none; flex-direction: column; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.8); overflow: hidden; transform-origin: bottom right; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
         .chat-header { background: rgba(0,243,255,0.1); padding: 15px; border-bottom: 1px solid var(--sw-border); display: flex; justify-content: space-between; align-items: center; }
         .chat-header h3 { font-family: 'Montserrat', sans-serif; font-size: 1rem; color: var(--accent-color); margin: 0; display: flex; align-items: center; gap: 8px;}
-        .chat-header .close-chat { cursor: pointer; color: var(--text-muted); font-size: 1.2rem; }
-        .chat-header .close-chat:hover { color: #fff; }
+        .chat-header .close-chat { cursor: pointer; color: var(--text-muted); font-size: 1.2rem; transition: color 0.2s, transform 0.2s; }
+        .chat-header .close-chat:hover { color: #fff; transform: rotate(90deg); }
         .chat-body { flex-grow: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .chat-msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 0.9rem; line-height: 1.4; }
+        .chat-msg { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 0.9rem; line-height: 1.4; animation: fadeIn 0.3s ease; }
         .chat-msg.bot { background: #222; color: #fff; align-self: flex-start; border-bottom-left-radius: 2px; }
         .chat-msg.user { background: var(--accent-color); color: #000; align-self: flex-end; border-bottom-right-radius: 2px; font-weight: 500;}
         .chat-input-area { padding: 10px; border-top: 1px solid var(--sw-border); display: flex; gap: 8px; }
-        .chat-input-area input { flex-grow: 1; background: #000; border: 1px solid var(--sw-border); border-radius: 20px; padding: 8px 15px; color: #fff; outline: none; font-family: 'Rajdhani', sans-serif;}
-        .chat-input-area button { background: var(--accent-color); border: none; color: #000; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;}
-        .chat-input-area button:hover { transform: scale(1.1); }
+        .chat-input-area input { flex-grow: 1; background: #000; border: 1px solid var(--sw-border); border-radius: 20px; padding: 8px 15px; color: #fff; outline: none; font-family: 'Rajdhani', sans-serif; transition: border-color 0.3s; }
+        .chat-input-area input:focus { border-color: var(--accent-color); }
+        .chat-input-area button { background: var(--accent-color); border: none; color: #000; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s;}
+        .chat-input-area button:hover { transform: scale(1.1) rotate(15deg); }
 
         /* Panel IA Consejo */
-        .consejo-ia-panel { background: rgba(0, 243, 255, 0.05); border: 1px solid var(--neon-cyan); border-radius: 12px; padding: 20px; margin-bottom: 25px; }
+        .consejo-ia-panel { background: rgba(0, 243, 255, 0.03); border: 1px solid rgba(0, 243, 255, 0.3); border-radius: 12px; padding: 20px; margin-bottom: 25px; transition: background 0.3s; }
+        .consejo-ia-panel:hover { background: rgba(0, 243, 255, 0.05); }
         .consejo-ia-panel h3 { font-family: 'Montserrat', sans-serif; color: var(--neon-cyan); font-size: 1.1rem; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
         .consejo-ia-panel .ia-output { background: #000; padding: 15px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 0.9rem; color: #d0d7de; margin-top: 15px; min-height: 50px; border-left: 3px solid var(--gold); display: none; }
         .consejo-ia-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
-        .consejo-ia-buttons button { background: transparent; border: 1px solid var(--sw-border); color: #fff; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: 0.2s; }
-        .consejo-ia-buttons button:hover { background: var(--neon-cyan); color: #000; border-color: var(--neon-cyan); }
-
+        .consejo-ia-buttons button { background: transparent; border: 1px solid var(--sw-border); color: #fff; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; transition: all 0.2s; }
+        .consejo-ia-buttons button:hover { background: var(--neon-cyan); color: #000; border-color: var(--neon-cyan); transform: translateY(-2px); }
 
         .lightsaber-container { position: fixed; bottom: 30px; left: 20px; z-index: 750; display: block; cursor: pointer; transition: transform 0.3s ease; }
         .lightsaber-container:hover { transform: scale(1.1) rotate(-5deg); }
@@ -288,9 +349,9 @@
 
         #particles-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1; overflow: hidden; }
         .particle { position: absolute; width: 4px; height: 4px; background: var(--accent-color); border-radius: 50%; opacity: 0.3; animation: floatParticle linear infinite; }
-        @keyframes floatParticle { 0% { transform: translateY(100vh) scale(0); opacity: 0; } 10% { opacity: 0.3; } 90% { opacity: 0.3; } 100% { transform: translateY(-10vh) scale(1); opacity: 0; } }
+        @keyframes floatParticle { 0% { transform: translateY(100vh) scale(0); opacity: 0; } 10% { opacity: 0.5; } 90% { opacity: 0.5; } 100% { transform: translateY(-10vh) scale(1); opacity: 0; } }
 
-        .fade-in { animation: fadeIn 0.8s ease forwards; }
+        .fade-in { animation: fadeIn 0.6s ease forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         
         @media (max-width: 768px) {
@@ -304,6 +365,7 @@
             .time-box .num { font-size: 1.3rem; }
             .validation-card { padding: 0; }
             .chat-window { bottom: 0; right: 0; width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; border: none; }
+            .home-fab { top: 10px; left: 10px; width: 50px; height: 50px; }
         }
     </style>
 </head>
@@ -312,6 +374,11 @@
     <div id="flash-overlay"></div>
     <canvas id="hyperspace"></canvas>
     <div id="particles-container"></div>
+
+    <!-- Botón flotante para volver al inicio -->
+    <div class="home-fab" onclick="logout()" title="Volver al inicio">
+        <img src="REGCEN.jpeg" alt="Inicio" onerror="this.style.display='none'">
+    </div>
 
     <div class="lightsaber-container" id="lightsaber-container">
         <div class="lightsaber" id="lightsaber"></div>
@@ -341,7 +408,7 @@
 
     <!-- SECCIÓN 1: INICIO -->
     <section id="hero-section">
-        <img src="REGCEN.jpeg" alt="REGCEN" style="height: 80px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 0 20px rgba(0,243,255,0.3);" onerror="this.style.display='none'">
+        <img src="REGCEN.jpeg" alt="REGCEN" style="height: 80px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 0 30px rgba(0,243,255,0.5); animation: pulseIcon 3s infinite alternate;" onerror="this.style.display='none'">
         <h1 class="hero-title sw-font">Encuentro<br>Regional REGCEN</h1>
         <p class="hero-slogan">"Una aventura galácticamente espiritual te espera"</p>
         <button class="btn-sw" onclick="goToLogin()"><i class="fas fa-rocket"></i> Saltar al hiperespacio</button>
@@ -541,10 +608,19 @@
                     <span>REGCEN</span>
                 </div>
                 <div class="cred-body">
-                    <i class="fas fa-shield-alt team-symbol" id="cred-team-icon"></i>
+                    <!-- Holograma en lugar de QR -->
+                    <div class="hologram-container">
+                        <div class="hologram-ring outer"></div>
+                        <div class="hologram-ring inner"></div>
+                        <i class="fas fa-shield-alt hologram-icon" id="cred-team-icon"></i>
+                        <div class="hologram-scanner"></div>
+                    </div>
+                    
                     <div class="team-name" id="cred-team-name">EQUIPO</div>
                     
-                    <div id="qrcode" class="qr-container"></div>
+                    <div class="barcode-container">
+                        <div class="barcode-lines"></div>
+                    </div>
                     
                     <div class="cred-user-name" id="dash-user-name">Nombre del Usuario</div>
                     <div class="cred-user-origin" id="dash-user-origin">Delegación</div>
@@ -568,9 +644,20 @@
                     <i class="fas fa-map-marker-alt"></i>
                     <div><strong>Lugar</strong><span>Calle Francisco Sarabia No. 511, Col. Fracc Niños Héroes<br><small style="color:var(--text-muted);">Irapuato, Guanajuato C.P. 36660</small></span></div>
                 </div>
-                <div class="event-detail">
+                
+                <!-- Google Maps -->
+                <div class="map-container">
+                    <iframe 
+                        src="https://www.google.com/maps?q=Calle+Francisco+Sarabia+511,+Fracc+Niños+Héroes,+Irapuato,+Gto.&output=embed" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+
+                <div class="event-detail" style="margin-top: 15px;">
                     <i class="fas fa-info-circle"></i>
-                    <div><strong>Nota Importante</strong><span>Presenta este pase digital (o el código QR) en la entrada. Tu código es personal e intransferible.</span></div>
+                    <div><strong>Nota Importante</strong><span>Presenta este pase digital (o el código QR de tu panel) en la entrada. Tu código es personal e intransferible.</span></div>
                 </div>
             </div>
         </div>
@@ -588,14 +675,17 @@
                     <div class="staff-option" onclick="selectStaff('Animación', this)">
                         <i class="fas fa-film"></i>
                         <span>Animación</span>
+                        <div class="staff-desc">Organiza bailes galácticos y coreografías para mantener la energía de la Rebelión en todo lo alto.</div>
                     </div>
                     <div class="staff-option" onclick="selectStaff('Juegos', this)">
                         <i class="fas fa-gamepad"></i>
                         <span>Juegos</span>
+                        <div class="staff-desc">Dirige dinámicas y misiones tácticas durante el evento para unir a las distintas facciones.</div>
                     </div>
                     <div class="staff-option" onclick="selectStaff('Talleres', this)">
                         <i class="fas fa-chalkboard-teacher"></i>
                         <span>Talleres</span>
+                        <div class="staff-desc">Guía a los padawans impartiendo un taller o apoyando en el aprendizaje de nuevas habilidades.</div>
                     </div>
                 </div>
                 <button class="btn-sw" id="staff-save-btn" style="margin-top:20px; width:100%; display:none;" onclick="saveStaffSelection()">Confirmar Staff</button>
@@ -657,7 +747,7 @@
         // ============================================================
         // VARIABLES GLOBALES
         // ============================================================
-        let registros = []; // Ya no usamos localStorage
+        let registros = []; 
         let currentUser = null;
         let dbReady = false;
 
@@ -668,7 +758,19 @@
             "Bisutería", "Cerámica", "Hojas recicladas", "Música"
         ];
 
-        // Símbolos mejorados para cada equipo
+        // Descripciones temáticas para cada taller
+        const TALLERES_DESC = [
+            "Dibuja mapas estelares o retrata a las criaturas más exóticas de la galaxia.",
+            "Aprende los movimientos de la Fuerza a través del ritmo y la danza.",
+            "Interpreta a un valiente rebelde o a un astuto contrabandista en escena.",
+            "Prepara dulces que podrían endulzar hasta al mismísimo Jabba el Hutt.",
+            "Captura la esencia del evento con el lente de tu cámara o sable de luz.",
+            "Forja amuletos y adornos con cristales kyber y otros materiales estelares.",
+            "Moldea la arcilla como un maestro alfarero de Tatooine.",
+            "Aprende a dar nueva vida a los materiales, como un verdadero Jedi del reciclaje.",
+            "Crea sinfonías que resuenen en toda la Orden con instrumentos galácticos."
+        ];
+
         const EQUIPOS_SW = [
             { id: 0, nombre: "Rebelión", icono: "fa-rebel", color: "#ff6b6b", glow: "rgba(255, 107, 107, 0.4)" },
             { id: 1, nombre: "Imperio", icono: "fa-galactic-empire", color: "#6ba3ff", glow: "rgba(107, 163, 255, 0.4)" },
@@ -679,19 +781,15 @@
         ];
 
         // ============================================================
-        // INICIALIZACIÓN (ESPERANDO A FIREBASE)
+        // INICIALIZACIÓN
         // ============================================================
         window.addEventListener('firebaseReady', async () => {
             dbReady = true;
             console.log("Firebase conectado. Cargando datos...");
             
-            // 1. Cargar todos los registros de la nube
             await cargarRegistrosDesdeFirebase();
-            
-            // 2. Ejecutar la lógica de validación de QR si aplica
             procesarURLValidacion();
 
-            // 3. Reproducir audio
             const audio = document.getElementById('bg-audio');
             if (audio) { audio.volume = 0.15; audio.loop = true; audio.play().catch(()=>{}); }
         });
@@ -793,7 +891,7 @@
         }
 
         // ============================================================
-        // RESTO DE FUNCIONALIDAD (Lógica UI, etc)
+        // RESTO DE FUNCIONALIDAD
         // ============================================================
         document.addEventListener('click', () => {
             const audio = document.getElementById('bg-audio');
@@ -866,15 +964,15 @@
 
         (function createParticles() {
             const container = document.getElementById('particles-container');
-            for (let i=0; i<30; i++) {
+            for (let i=0; i<40; i++) {
                 const p = document.createElement('div');
                 p.className = 'particle';
                 p.style.left = Math.random()*100+'%';
                 p.style.width = (Math.random()*3+2)+'px';
                 p.style.height = p.style.width;
-                p.style.animationDuration = (Math.random()*20+15)+'s';
-                p.style.animationDelay = (Math.random()*20)+'s';
-                p.style.opacity = Math.random()*0.3+0.1;
+                p.style.animationDuration = (Math.random()*15+10)+'s';
+                p.style.animationDelay = (Math.random()*15)+'s';
+                p.style.opacity = Math.random()*0.4+0.1;
                 container.appendChild(p);
             }
         })();
@@ -946,10 +1044,7 @@
             };
 
             try {
-                // Guardar en Firestore usando el código como ID del documento
                 await window.firebaseSetDoc(window.firebaseDoc(window.db, "registros", nuevoCodigo), nuevoRegistro);
-                
-                // Actualizar array local
                 registros.push(nuevoRegistro);
 
                 document.getElementById('generated-code').innerText = nuevoCodigo;
@@ -987,10 +1082,8 @@
         async function loginAdmin() {
             if(!dbReady) { alert("Conectando con la base de datos, espera un momento..."); return; }
             const pass = document.getElementById('admin-pass').value;
-            // Contraseña actualizada
             if (pass === 'REGCEN2027@') {
                 document.getElementById('admin-pass').value = '';
-                // Refrescar datos frescos al entrar como admin
                 await cargarRegistrosDesdeFirebase(); 
                 executeJumpSequence(() => {
                     document.getElementById('login-section').style.display = 'none';
@@ -1217,7 +1310,6 @@
                 registros[index].equipoId = assignedTeam;
 
                 try {
-                    // Actualizar en Firebase
                     await window.firebaseUpdateDoc(window.firebaseDoc(window.db, "registros", codigo), {
                         aprobado: true,
                         equipoId: assignedTeam
@@ -1246,25 +1338,14 @@
             if (eq) {
                 card.style.setProperty('--team-color', eq.color);
                 card.style.setProperty('--team-glow', eq.glow);
-                icon.className = `fas ${eq.icono} team-symbol`;
+                icon.className = `fas ${eq.icono} hologram-icon`;
                 name.innerText = eq.nombre;
             } else {
                 card.style.setProperty('--team-color', 'var(--accent-color)');
                 card.style.setProperty('--team-glow', 'var(--faction-glow)');
-                icon.className = `fas fa-shield-alt team-symbol`;
+                icon.className = `fas fa-shield-alt hologram-icon`;
                 name.innerText = "SIN EQUIPO";
             }
-
-            const qrContainer = document.getElementById('qrcode');
-            qrContainer.innerHTML = ''; 
-            
-            const baseUrl = "https://lyriclawyer.github.io/Encuentro-ads-REGCEN/validar/";
-            const qrData = `${baseUrl}${currentUser.codigo}`;
-            
-            const qrImg = document.createElement('img');
-            qrImg.src = `https://quickchart.io/qr?text=${encodeURIComponent(qrData)}&size=140&margin=1&ecLevel=H`;
-            qrImg.alt = 'Código QR de Acceso';
-            qrContainer.appendChild(qrImg);
 
             renderWorkshops();
 
@@ -1272,7 +1353,7 @@
             if (currentUser.etapa === 'Pre-coordinadores' || currentUser.etapa === 'Coordinadores') {
                 staffSection.style.display = 'block';
                 document.querySelectorAll('.staff-option').forEach(opt => {
-                    if (opt.innerText.trim() === currentUser.staff) {
+                    if (opt.querySelector('span').innerText.trim() === currentUser.staff) {
                         opt.classList.add('selected');
                     } else {
                         opt.classList.remove('selected');
@@ -1295,19 +1376,25 @@
                 const count = registros.filter(r => r.talleresElegidos && r.talleresElegidos.includes(id)).length;
                 const isFull = count >= 25;
                 const isSelected = currentUser.talleresElegidos.includes(id);
+                const desc = TALLERES_DESC[index];
 
                 const card = document.createElement('div');
                 card.className = `workshop-card ${isSelected ? 'selected' : ''} ${isFull && !isSelected ? 'full' : ''}`;
                 
                 card.innerHTML = `
-                    <div class="workshop-title">${nombre}</div>
-                    <div class="workshop-capacity">Cupo: ${count} / 25</div>
-                    <div class="capacity-bar"><div class="capacity-fill" style="width: ${(count/25)*100}%"></div></div>
-                    <button class="btn-select-ws ${isSelected ? 'selected-btn' : ''}" 
-                        ${isSelected || isFull || (currentUser.talleresElegidos.length >= 2 && !isSelected) ? 'disabled' : ''}
-                        onclick="toggleWorkshop(${id})">
-                        ${isSelected ? 'Seleccionado' : (isFull ? 'Lleno' : (currentUser.talleresElegidos.length >= 2 ? 'Límite alcanzado' : 'Seleccionar'))}
-                    </button>
+                    <div>
+                        <div class="workshop-title">${nombre}</div>
+                        <div class="workshop-desc">${desc}</div>
+                    </div>
+                    <div>
+                        <div class="workshop-capacity">Cupo: ${count} / 25</div>
+                        <div class="capacity-bar"><div class="capacity-fill" style="width: ${(count/25)*100}%"></div></div>
+                        <button class="btn-select-ws ${isSelected ? 'selected-btn' : ''}" 
+                            ${isSelected || isFull || (currentUser.talleresElegidos.length >= 2 && !isSelected) ? 'disabled' : ''}
+                            onclick="toggleWorkshop(${id})">
+                            ${isSelected ? 'Seleccionado' : (isFull ? 'Lleno' : (currentUser.talleresElegidos.length >= 2 ? 'Límite alcanzado' : 'Seleccionar'))}
+                        </button>
+                    </div>
                 `;
                 grid.appendChild(card);
             });

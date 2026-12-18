@@ -122,57 +122,52 @@
         .form-group:focus-within .form-label { color: var(--accent-color); }
         .form-select option { background: #151515; color: #fff; }
 
-        /* Datos bancarios integrados en registro */
-        .bank-box {
+        /* Bloque de datos bancarios dentro del registro */
+        .bank-info-box {
             background: rgba(250, 222, 75, 0.05);
-            border: 1px dashed rgba(250, 222, 75, 0.4);
+            border: 1px dashed var(--gold);
             border-radius: 12px;
             padding: 15px;
             margin-bottom: 20px;
             font-size: 0.9rem;
             line-height: 1.5;
         }
-        .bank-box h4 {
-            font-family: 'Montserrat', sans-serif;
+        .bank-info-box h4 {
             color: var(--gold);
+            font-family: 'Montserrat', sans-serif;
             font-size: 0.95rem;
             margin-bottom: 8px;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            display: flex; align-items: center; gap: 8px;
         }
-        .bank-option {
+        .bank-info-box .bank-option {
             background: rgba(0,0,0,0.4);
             padding: 10px;
             border-radius: 8px;
             margin-bottom: 8px;
-            border-left: 3px solid var(--gold);
-            font-size: 0.85rem;
+            border-left: 3px solid var(--neon-cyan);
         }
+        .bank-info-box .bank-option:last-child { margin-bottom: 0; }
 
         /* Upload comprobante */
-        .upload-area {
+        .upload-box {
+            background: #000;
             border: 2px dashed var(--sw-border);
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 20px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.3s;
-            background: #000;
+            transition: all 0.3s ease;
             position: relative;
+            overflow: hidden;
         }
-        .upload-area:hover { border-color: var(--accent-color); background: rgba(0,243,255,0.03); }
-        .upload-area input[type="file"] { display: none; }
-        .upload-area i { font-size: 2rem; color: var(--accent-color); margin-bottom: 8px; display: block; }
-        .upload-area span { font-size: 0.85rem; color: var(--text-muted); }
+        .upload-box:hover { border-color: var(--accent-color); background: rgba(0,243,255,0.03); }
+        .upload-box.has-file { border-color: #00ff64; border-style: solid; background: rgba(0,255,100,0.05); }
+        .upload-box i { font-size: 2rem; color: var(--accent-color); margin-bottom: 8px; display: block; }
+        .upload-box span { font-size: 0.85rem; color: var(--text-muted); display: block; }
+        .upload-box .file-name { color: #00ff64; font-weight: 700; margin-top: 6px; font-size: 0.85rem; word-break: break-all; }
+        .upload-box input[type="file"] { display: none; }
         .upload-preview {
-            margin-top: 10px;
-            max-width: 100%;
-            max-height: 180px;
-            border-radius: 8px;
-            display: none;
-            object-fit: contain;
+            max-width: 100%; max-height: 150px; border-radius: 8px; margin-top: 10px; display: none;
             border: 1px solid var(--sw-border);
         }
 
@@ -184,7 +179,7 @@
         .stat-card .value { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.8rem; color: var(--accent-color); }
         
         .admin-table-container { width: 100%; overflow-x: auto; background: var(--sw-gray); border-radius: 12px; border: 1px solid var(--sw-border); box-shadow: 0 4px 15px rgba(0,0,0,0.5); margin-top: 20px;}
-        .admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 1300px; }
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 1200px; }
         .admin-table th, .admin-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--sw-border); border-right: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
         .admin-table th { background: #1a1a1a; color: var(--accent-color); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px; position: sticky; top: 0; z-index: 2; border-bottom: 2px solid var(--accent-color);}
         .admin-table tr { transition: background 0.2s; }
@@ -194,47 +189,10 @@
         .status-badge { padding: 4px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; display: inline-block; white-space: nowrap; }
         .status-approved { background: rgba(0, 255, 100, 0.15); color: #00ff64; border: 1px solid #00ff64; }
         .status-pending { background: rgba(255, 200, 0, 0.15); color: #ffc800; border: 1px solid #ffc800; }
+        .status-nopay { background: rgba(255, 80, 80, 0.15); color: #ff5050; border: 1px solid #ff5050; }
         
         .badge-staff { background: rgba(250, 222, 75, 0.15); color: var(--gold); border: 1px solid var(--gold); padding: 3px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; display: inline-block; margin-bottom: 2px;}
         .badge-workshop { background: rgba(0, 243, 255, 0.1); color: var(--neon-cyan); border: 1px solid rgba(0, 243, 255, 0.5); padding: 3px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; display: inline-block; margin-bottom: 2px; margin-right: 2px;}
-
-        /* Modal Comprobante */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0,0,0,0.9); z-index: 10000;
-            display: none; align-items: center; justify-content: center;
-            padding: 20px;
-        }
-        .modal-content {
-            background: var(--sw-gray); border: 2px solid var(--accent-color);
-            border-radius: 16px; padding: 20px; max-width: 600px; width: 100%;
-            max-height: 90vh; overflow-y: auto; text-align: center;
-            box-shadow: 0 0 40px var(--faction-glow); position: relative;
-        }
-        .modal-content img {
-            max-width: 100%; max-height: 65vh; border-radius: 8px;
-            border: 1px solid var(--sw-border); margin: 15px 0;
-        }
-        .modal-close {
-            position: absolute; top: 15px; right: 15px;
-            background: transparent; border: none; color: var(--text-muted);
-            font-size: 1.5rem; cursor: pointer; transition: 0.2s;
-        }
-        .modal-close:hover { color: #fff; transform: rotate(90deg); }
-
-        /* Formulario rápido de alta admin */
-        .admin-quick-form {
-            background: rgba(0, 243, 255, 0.03);
-            border: 1px solid rgba(0, 243, 255, 0.25);
-            border-radius: 12px; padding: 20px; margin-bottom: 25px;
-        }
-        .admin-quick-form h3 {
-            font-family: 'Montserrat', sans-serif; color: var(--accent-color);
-            font-size: 1.1rem; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
-        }
-        .admin-quick-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
-        }
 
         .jedi-message { display: none; text-align: center; padding: 40px 20px; max-width: 600px; margin: 0 auto; background: rgba(0,0,0,0.8); border: 2px solid var(--neon-cyan); border-radius: 16px; box-shadow: 0 0 50px var(--faction-glow); }
         .jedi-message h2 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.8rem; color: var(--gold); margin-bottom: 20px; text-transform: uppercase; animation: glowPulse 2s infinite alternate; }
@@ -390,6 +348,32 @@
         .val-tags { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
         .val-tag { background: rgba(0,243,255,0.1); border: 1px solid var(--neon-cyan); color: var(--neon-cyan); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; }
 
+        /* Modal para ver comprobantes */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.9); z-index: 2000;
+            display: none; align-items: center; justify-content: center; padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+        .modal-content {
+            background: var(--sw-gray); border: 2px solid var(--accent-color);
+            border-radius: 16px; max-width: 600px; width: 100%; max-height: 90vh;
+            overflow: hidden; display: flex; flex-direction: column;
+            box-shadow: 0 0 50px var(--faction-glow);
+        }
+        .modal-header {
+            padding: 15px 20px; border-bottom: 1px solid var(--sw-border);
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0,243,255,0.05);
+        }
+        .modal-header h3 { font-family: 'Montserrat', sans-serif; font-size: 1.1rem; color: var(--accent-color); margin: 0; }
+        .modal-close { cursor: pointer; font-size: 1.5rem; color: var(--text-muted); transition: color 0.2s; }
+        .modal-close:hover { color: #fff; }
+        .modal-body { padding: 20px; overflow-y: auto; text-align: center; }
+        .modal-body img { max-width: 100%; border-radius: 8px; border: 1px solid var(--sw-border); }
+        .modal-body .no-img { color: var(--text-muted); font-style: italic; padding: 30px; }
+
         /* Chat IA Flotante */
         .chat-fab { position: fixed; bottom: 30px; right: 20px; background: var(--accent-color); color: #000; width: 60px; height: 60px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 4px 15px rgba(0,243,255,0.4); cursor: pointer; z-index: 1000; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         .chat-fab:hover { transform: scale(1.1) rotate(10deg); }
@@ -431,6 +415,20 @@
 
         .fade-in { animation: fadeIn 0.6s ease forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Formulario rápido de registro manual en admin */
+        .admin-manual-reg {
+            background: #0a0a0a; border: 1px solid var(--sw-border); border-radius: 12px;
+            padding: 20px; margin-bottom: 25px;
+        }
+        .admin-manual-reg h3 {
+            font-family: 'Montserrat', sans-serif; color: var(--gold); font-size: 1rem;
+            margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
+        }
+        .admin-manual-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;
+        }
+        .admin-manual-grid .form-input, .admin-manual-grid .form-select { padding: 8px 10px; font-size: 0.85rem; }
         
         @media (max-width: 768px) {
             .hero-title { font-size: 2.8rem; }
@@ -466,16 +464,6 @@
         <source src="FOUND SOUND.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- MODAL COMPROBANTE -->
-    <div class="modal-overlay" id="receipt-modal" onclick="closeReceiptModal(event)">
-        <div class="modal-content" onclick="event.stopPropagation()">
-            <button class="modal-close" onclick="closeReceiptModal()"><i class="fas fa-times"></i></button>
-            <h3 style="font-family:'Montserrat'; color:var(--accent-color); margin-bottom:10px;" id="receipt-modal-title">Comprobante de Pago</h3>
-            <p style="color:var(--text-muted); font-size:0.85rem;" id="receipt-modal-subtitle"></p>
-            <img id="receipt-modal-img" src="" alt="Comprobante">
-        </div>
-    </div>
-
     <!-- CHAT IA FLOTANTE -->
     <div class="chat-fab" id="chat-fab" onclick="toggleChat()">
         <i class="fas fa-robot"></i>
@@ -491,6 +479,19 @@
         <div class="chat-input-area">
             <input type="text" id="chat-input" placeholder="Escribe tu duda aquí..." onkeypress="handleChatEnter(event)">
             <button onclick="sendUserMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- MODAL PARA VER COMPROBANTES -->
+    <div class="modal-overlay" id="comprobante-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-receipt"></i> Comprobante de Pago</h3>
+                <i class="fas fa-times modal-close" onclick="closeModal()"></i>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Se llena con JS -->
+            </div>
         </div>
     </div>
 
@@ -537,12 +538,12 @@
         </div>
     </section>
 
-    <!-- SECCIÓN 3: FORMULARIO DE REGISTRO (TODO EN UNO) -->
+    <!-- SECCIÓN 3: REGISTRO UNIFICADO (DATOS + BANCO + COMPROBANTE) -->
     <section id="register-section" class="app-section">
         <div class="form-container fade-in" id="register-form-container">
             <div class="form-header">
                 <h2>Registro de Nuevo Miembro</h2>
-                <p>Completa tus datos, realiza tu aportación y sube tu comprobante</p>
+                <p>Completa tus datos, realiza tu pago y sube tu comprobante</p>
             </div>
             <form id="registration-form" onsubmit="submitRegistration(event)">
                 <div class="form-group">
@@ -591,44 +592,49 @@
                     </select>
                 </div>
 
-                <!-- Datos bancarios integrados -->
-                <div class="bank-box">
-                    <h4><i class="fas fa-university"></i> Datos para tu aportación</h4>
+                <!-- DATOS BANCARIOS EN LA MISMA PANTALLA -->
+                <div class="bank-info-box">
+                    <h4><i class="fas fa-university"></i> Datos para tu inscripción</h4>
                     <div class="bank-option">
-                        <strong>Opción 1:</strong><br>
+                        <strong style="color:var(--neon-cyan);">Opción 1:</strong><br>
                         ANGEL ROBERTO RAMIREZ HERNÁNDEZ<br>
-                        BBVA · Tarjeta: <b>4152 3146 4716 4238</b>
+                        BBVA<br>
+                        NÚMERO DE TARJETA: <strong>4152 3146 4716 4238</strong>
                     </div>
                     <div class="bank-option">
-                        <strong>Opción 2:</strong><br>
-                        Cecy Zavala · BBVA<br>
-                        Tarjeta: <b>4152 3140 9144 3666</b><br>
-                        CLABE: <b>012 180 01559784883 0</b>
+                        <strong style="color:var(--neon-cyan);">Opción 2:</strong><br>
+                        Número de tarjeta: <strong>4152 3140 9144 3666</strong><br>
+                        Cuenta clabe: <strong>012 180 01559784883 0</strong><br>
+                        BBVA — Cecy Zavala
                     </div>
-                    <small style="color:var(--text-muted); display:block; margin-top:6px;">Concepto: Tu Nombre Completo + Tu Código (el código se genera al enviar).</small>
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
+                        <i class="fas fa-info-circle"></i> <strong>Concepto:</strong> Tu Nombre Completo + Tu Código (se genera al enviar).
+                    </p>
                 </div>
 
-                <!-- Subir comprobante -->
+                <!-- SUBIR COMPROBANTE -->
                 <div class="form-group">
-                    <label class="form-label"><i class="fas fa-receipt"></i> Comprobante de Pago (Opcional pero recomendado)</label>
-                    <label class="upload-area" for="reg-comprobante">
-                        <i class="fas fa-cloud-upload-alt"></i>
-                        <span id="upload-text">Haz clic para subir tu comprobante (imagen)</span>
-                        <input type="file" id="reg-comprobante" accept="image/*" onchange="previewReceipt(event)">
+                    <label class="form-label"><i class="fas fa-camera"></i> Sube tu comprobante de pago</label>
+                    <label class="upload-box" id="upload-box" for="reg-comprobante">
+                        <i class="fas fa-cloud-upload-alt" id="upload-icon"></i>
+                        <span id="upload-text">Haz clic aquí para seleccionar tu comprobante</span>
+                        <span class="file-name" id="file-name"></span>
+                        <input type="file" id="reg-comprobante" accept="image/*" onchange="handleFileUpload(event)">
+                        <img id="upload-preview" class="upload-preview" alt="Vista previa">
                     </label>
-                    <img id="reg-comprobante-preview" class="upload-preview" alt="Vista previa del comprobante">
                 </div>
 
-                <button type="submit" class="btn-sw" style="width:100%; border-radius:8px; padding:14px; font-size:0.9rem;"><i class="fas fa-paper-plane"></i> Generar Código de Registro</button>
+                <button type="submit" class="btn-sw" style="width:100%; border-radius:8px; padding:14px; font-size:0.9rem;"><i class="fas fa-paper-plane"></i> Enviar Registro y Comprobante</button>
             </form>
         </div>
 
         <div class="jedi-message" id="jedi-success-message">
             <h2>El Consejo te ha recibido</h2>
-            <p>Tu registro ha sido enviado a la sala del Consejo. Un maestro Jedi revisará tu solicitud y tu comprobante.</p>
+            <p>Tu registro y comprobante han sido enviados a la sala del Consejo. Un maestro Jedi revisará tu solicitud.</p>
             <p>Tu código único e irrepetible es:</p>
             <div class="code-highlight" id="generated-code">REGCEN-XXXX</div>
-            <p style="font-size:0.9rem; color:var(--text-muted);">Guarda este código, lo necesitarás para iniciar sesión cuando tu pago sea validado.</p>
+            <p style="color:var(--gold); font-weight:700; margin-top:20px;"><i class="fas fa-check-circle"></i> Guarda este código, lo necesitarás para iniciar sesión.</p>
+            <p style="font-size:0.9rem; color:var(--text-muted);">El Consejo validará tu comprobante y podrás acceder a tu panel con todas las actividades del evento.</p>
             <button class="btn-sw" style="margin-top:20px; border-radius:8px;" onclick="goToLogin()">Volver al Inicio</button>
         </div>
     </section>
@@ -644,16 +650,18 @@
             <div class="stat-card"><h4>Total Registros</h4><div class="value" id="stat-total">0</div></div>
             <div class="stat-card"><h4>Aprobados</h4><div class="value" id="stat-approved" style="color:#00ff64;">0</div></div>
             <div class="stat-card"><h4>Pendientes</h4><div class="value" id="stat-pending" style="color:#ffc800;">0</div></div>
+            <div class="stat-card"><h4>Con Comprobante</h4><div class="value" id="stat-comprobante" style="color:var(--neon-cyan);">0</div></div>
             <div class="stat-card"><h4>Talleres Elegidos</h4><div class="value" id="stat-workshops" style="color:var(--gold);">0</div></div>
         </div>
 
-        <!-- Registro manual desde el Consejo -->
-        <div class="admin-quick-form">
+        <!-- REGISTRO MANUAL DE PARTICIPANTES (CONSEJO) -->
+        <div class="admin-manual-reg">
             <h3><i class="fas fa-user-plus"></i> Registrar Participante Manualmente</h3>
-            <div class="admin-quick-grid">
-                <input type="text" class="form-input" id="admin-reg-nombre" placeholder="Nombre completo">
-                <select class="form-select" id="admin-reg-origen">
-                    <option value="" disabled selected>Procedencia...</option>
+            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">Usa este formulario para registrar participantes de forma presencial o en caso de fallo de conexión del joven.</p>
+            <div class="admin-manual-grid">
+                <input type="text" class="form-input" id="manual-nombre" placeholder="Nombre completo">
+                <select class="form-select" id="manual-origen">
+                    <option value="" disabled selected>Origen...</option>
                     <option value="Pachuca">Pachuca</option>
                     <option value="Aguascalientes">Aguascalientes</option>
                     <option value="Irapuato">Irapuato</option>
@@ -661,9 +669,9 @@
                     <option value="Durango">Durango</option>
                     <option value="León">León</option>
                 </select>
-                <input type="number" class="form-input" id="admin-reg-edad" placeholder="Edad" min="10" max="99">
-                <input type="tel" class="form-input" id="admin-reg-telefono" placeholder="Teléfono (10 dígitos)" maxlength="10">
-                <select class="form-select" id="admin-reg-etapa">
+                <input type="number" class="form-input" id="manual-edad" placeholder="Edad" min="10" max="99">
+                <input type="tel" class="form-input" id="manual-telefono" placeholder="Teléfono (10 dígitos)" maxlength="10">
+                <select class="form-select" id="manual-etapa">
                     <option value="" disabled selected>Etapa...</option>
                     <option value="Amigos">Amigos</option>
                     <option value="Servidores">Servidores</option>
@@ -672,16 +680,12 @@
                     <option value="Coordinadores">Coordinadores</option>
                     <option value="Asesores">Asesores</option>
                 </select>
-                <select class="form-select" id="admin-reg-hospedaje">
+                <select class="form-select" id="manual-hospedaje">
                     <option value="" disabled selected>Hospedaje...</option>
                     <option value="Sí">Sí</option>
                     <option value="No">No</option>
                 </select>
-            </div>
-            <div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap; align-items:center;">
-                <button class="btn-sw" style="padding:10px 20px; font-size:0.8rem;" onclick="adminQuickRegister(false)"><i class="fas fa-save"></i> Guardar como Pendiente</button>
-                <button class="btn-sw" style="padding:10px 20px; font-size:0.8rem; background:#00ff64; color:#000;" onclick="adminQuickRegister(true)"><i class="fas fa-check-double"></i> Guardar y Aprobar</button>
-                <span style="font-size:0.75rem; color:var(--text-muted);">El código se genera automáticamente.</span>
+                <button class="btn-sw" style="padding:8px 12px; font-size:0.75rem; border-radius:6px;" onclick="manualRegister()"><i class="fas fa-plus"></i> Registrar y Aprobar</button>
             </div>
         </div>
 
@@ -700,7 +704,7 @@
         </div>
 
         <div style="background:var(--sw-gray); padding:20px; border-radius:12px; border:1px solid var(--sw-border);">
-            <p style="margin-bottom:15px; color:var(--text-muted);">Base de datos de candidatos. Puedes validar el pago, ver comprobantes y ver todos los detalles de inscripción.</p>
+            <p style="margin-bottom:15px; color:var(--text-muted);">Base de datos de candidatos. Puedes validar el pago, ver el comprobante y todos los detalles de inscripción.</p>
             
             <div class="admin-table-container">
                 <table class="admin-table" id="admin-table">
@@ -765,4 +769,1072 @@
                     </div>
                     
                     <div class="cred-user-name" id="dash-user-name">Nombre del Usuario</div>
-                    <div class="cred-user-origin" id="d
+                    <div class="cred-user-origin" id="dash-user-origin">Delegación</div>
+                    <div class="cred-user-code" id="dash-user-code">CODIGO-XXXX</div>
+                    <p style="font-size:0.75rem; color:var(--text-muted); margin-top:15px;"><i class="fas fa-check-circle" style="color:#00ff64;"></i> Código Validado</p>
+                </div>
+            </div>
+
+            <!-- Info del Evento -->
+            <div class="event-info-card">
+                <h3><i class="fas fa-jedi"></i> Detalles del Evento</h3>
+                <div class="event-detail">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div><strong>Fecha</strong><span>Viernes, 5 de Febrero de 2027</span></div>
+                </div>
+                <div class="event-detail">
+                    <i class="fas fa-clock"></i>
+                    <div><strong>Horario</strong><span>A partir de las 16:00 hrs</span></div>
+                </div>
+                <div class="event-detail">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div><strong>Lugar</strong><span>Calle Francisco Sarabia No. 511, Col. Fracc Niños Héroes<br><small style="color:var(--text-muted);">Irapuato, Guanajuato C.P. 36660</small></span></div>
+                </div>
+                
+                <div class="map-container">
+                    <iframe 
+                        src="https://www.google.com/maps?q=Calle+Francisco+Sarabia+511,+Fracc+Niños+Héroes,+Irapuato,+Gto.&output=embed" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+
+                <div class="event-detail" style="margin-top: 15px;">
+                    <i class="fas fa-info-circle"></i>
+                    <div><strong>Nota Importante</strong><span>Presenta este pase digital en la entrada. Tu código es personal e intransferible.</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selección de Talleres -->
+        <h3 class="section-subtitle"><i class="fas fa-tools"></i> Selecciona 2 Talleres (Cupo Máx. 25 por taller)</h3>
+        <div class="workshop-grid" id="workshop-grid"></div>
+
+        <!-- Formulario de Staff (Solo Coordinadores) -->
+        <div id="staff-section" style="display:none;">
+            <h3 class="section-subtitle"><i class="fas fa-users-cog"></i> Apoyo como Staff</h3>
+            <div class="staff-form">
+                <p style="color:var(--text-muted); margin-bottom:15px;">Como coordinador, puedes formar parte del equipo de apoyo del evento. Elige tu área:</p>
+                <div class="staff-options">
+                    <div class="staff-option" onclick="selectStaff('Animación', this)">
+                        <i class="fas fa-film"></i>
+                        <span>Animación</span>
+                        <div class="staff-desc">Organiza bailes galácticos y coreografías para mantener la energía de la Rebelión en todo lo alto.</div>
+                    </div>
+                    <div class="staff-option" onclick="selectStaff('Juegos', this)">
+                        <i class="fas fa-gamepad"></i>
+                        <span>Juegos</span>
+                        <div class="staff-desc">Dirige dinámicas y misiones tácticas durante el evento para unir a las distintas facciones.</div>
+                    </div>
+                    <div class="staff-option" onclick="selectStaff('Talleres', this)">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>Talleres</span>
+                        <div class="staff-desc">Guía a los padawans impartiendo un taller o apoyando en el aprendizaje de nuevas habilidades.</div>
+                    </div>
+                </div>
+                <button class="btn-sw" id="staff-save-btn" style="margin-top:20px; width:100%; display:none;" onclick="saveStaffSelection()">Confirmar Staff</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECCIÓN 6: VALIDACIÓN DE DATOS (QR) -->
+    <section id="validation-section" class="app-section" style="padding: 0; display: none;">
+        <div class="validation-card" id="validation-card">
+            <div class="val-header">
+                <img src="REGCEN.jpeg" alt="Logo" onerror="this.style.display='none'">
+                <span>REGCEN</span>
+            </div>
+            
+            <div class="val-body">
+                <i class="fas fa-check-circle val-status-icon"></i>
+                <h2 class="val-status-title">¡Acceso Válido!</h2>
+                
+                <div class="val-team-badge" id="val-team-badge">
+                    <i class="fas fa-shield-alt" id="val-team-icon"></i>
+                    <span id="val-team-name">EQUIPO</span>
+                </div>
+
+                <div class="val-data-grid">
+                    <div class="val-data-row">
+                        <strong>Nombre:</strong>
+                        <span id="val-nombre">Cargando...</span>
+                    </div>
+                    <div class="val-data-row">
+                        <strong>Procedencia:</strong>
+                        <span id="val-origen">Cargando...</span>
+                    </div>
+                    <div class="val-data-row">
+                        <strong>Etapa:</strong>
+                        <span id="val-etapa">Cargando...</span>
+                    </div>
+                    <div class="val-data-row" id="val-staff-row" style="display:none;">
+                        <strong>Staff:</strong>
+                        <span id="val-staff" style="color:var(--gold); font-weight:bold;">Ninguno</span>
+                    </div>
+                    <div class="val-data-row" style="border-bottom:none;">
+                        <strong>Talleres:</strong>
+                        <div class="val-tags" id="val-talleres"></div>
+                    </div>
+                </div>
+
+                <button class="btn-sw" style="width:100%; border-radius:8px;" onclick="closeValidation()">Cerrar Ventana</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SCRIPT PRINCIPAL -->
+    <!-- ========================================== -->
+    <script>
+        // ============================================================
+        // VARIABLES GLOBALES
+        // ============================================================
+        let registros = []; 
+        let currentUser = null;
+        let dbReady = false;
+        let comprobanteBase64 = null; // Guarda la imagen del comprobante actual
+
+        const EVENT_DATE = new Date('2027-02-05T16:00:00').getTime();
+
+        const LISTA_TALLERES = [
+            "Pintura/dibujo", "Baile", "Teatro", "Repostería", "Fotografía", 
+            "Bisutería", "Cerámica", "Hojas recicladas", "Música"
+        ];
+
+        const TALLERES_DESC = [
+            "Dibuja mapas estelares o retrata a las criaturas más exóticas de la galaxia.",
+            "Aprende los movimientos de la Fuerza a través del ritmo y la danza.",
+            "Interpreta a un valiente rebelde o a un astuto contrabandista en escena.",
+            "Prepara dulces que podrían endulzar hasta al mismísimo Jabba el Hutt.",
+            "Captura la esencia del evento con el lente de tu cámara o sable de luz.",
+            "Forja amuletos y adornos con cristales kyber y otros materiales estelares.",
+            "Moldea la arcilla como un maestro alfarero de Tatooine.",
+            "Aprende a dar nueva vida a los materiales, como un verdadero Jedi del reciclaje.",
+            "Crea sinfonías que resuenen en toda la Orden con instrumentos galácticos."
+        ];
+
+        const EQUIPOS_SW = [
+            { id: 0, nombre: "Rebelión", icono: "fa-rebel", color: "#ff6b6b", glow: "rgba(255, 107, 107, 0.4)" },
+            { id: 1, nombre: "Imperio", icono: "fa-galactic-empire", color: "#6ba3ff", glow: "rgba(107, 163, 255, 0.4)" },
+            { id: 2, nombre: "Jedi", icono: "fa-jedi", color: "#00ff64", glow: "rgba(0, 255, 100, 0.4)" },
+            { id: 3, nombre: "Sith", icono: "fa-sith", color: "#ff3333", glow: "rgba(255, 51, 51, 0.4)" },
+            { id: 4, nombre: "Mandaloriano", icono: "fa-helmet-safety", color: "#fade4b", glow: "rgba(250, 222, 75, 0.4)" },
+            { id: 5, nombre: "República", icono: "fa-sun", color: "#ffaa00", glow: "rgba(255, 170, 0, 0.4)" }
+        ];
+
+        // ============================================================
+        // INICIALIZACIÓN
+        // ============================================================
+        window.addEventListener('firebaseReady', async () => {
+            dbReady = true;
+            console.log("Firebase conectado. Cargando datos...");
+            
+            await cargarRegistrosDesdeFirebase();
+            procesarURLValidacion();
+
+            const audio = document.getElementById('bg-audio');
+            if (audio) { audio.volume = 0.15; audio.loop = true; audio.play().catch(()=>{}); }
+        });
+
+        async function cargarRegistrosDesdeFirebase() {
+            try {
+                const querySnapshot = await window.firebaseGetDocs(window.firebaseCollection(window.db, "registros"));
+                registros = [];
+                querySnapshot.forEach((doc) => {
+                    registros.push({ ...doc.data(), id: doc.id });
+                });
+                console.log("Registros cargados:", registros.length);
+            } catch (error) {
+                console.error("Error cargando registros:", error);
+                alert("Error de conexión con la base de datos. Revisa la consola.");
+            }
+        }
+
+        function procesarURLValidacion() {
+            let validateCode = null;
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            if (urlParams.get('validar')) {
+                validateCode = urlParams.get('validar');
+            } else if (window.location.pathname.includes('/validar/')) {
+                validateCode = window.location.pathname.split('/validar/')[1];
+                if(validateCode) validateCode = validateCode.replace('/', ''); 
+            }
+            
+            if (validateCode) {
+                document.getElementById('hero-section').style.display = 'none';
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('validation-section').style.display = 'flex';
+                
+                const reg = registros.find(r => r.codigo.toUpperCase() === validateCode.toUpperCase());
+                const valCard = document.getElementById('validation-card');
+                
+                if (reg && reg.aprobado) {
+                    const eq = EQUIPOS_SW.find(e => e.id === reg.equipoId);
+                    if (eq) {
+                        valCard.style.setProperty('--team-color', eq.color);
+                        valCard.style.setProperty('--team-glow', eq.glow);
+                        document.getElementById('val-team-icon').className = `fas ${eq.icono}`;
+                        document.getElementById('val-team-name').innerText = eq.nombre;
+                    } else {
+                        valCard.style.setProperty('--team-color', 'var(--neon-cyan)');
+                        valCard.style.setProperty('--team-glow', 'var(--faction-glow)');
+                        document.getElementById('val-team-icon').className = `fas fa-shield-alt`;
+                        document.getElementById('val-team-name').innerText = "Sin Equipo";
+                    }
+
+                    document.getElementById('val-nombre').innerText = reg.nombre;
+                    document.getElementById('val-origen').innerText = reg.origen;
+                    document.getElementById('val-etapa').innerText = reg.etapa;
+
+                    let talleresHtml = '<span style="color:var(--text-muted); font-size:0.85rem;">Ninguno</span>';
+                    if (reg.talleresElegidos && reg.talleresElegidos.length > 0) {
+                        talleresHtml = reg.talleresElegidos.map(id => 
+                            `<span class="val-tag">${LISTA_TALLERES[id]}</span>`
+                        ).join('');
+                    }
+                    document.getElementById('val-talleres').innerHTML = talleresHtml;
+
+                    if (reg.staff) {
+                        document.getElementById('val-staff-row').style.display = 'flex';
+                        document.getElementById('val-staff').innerText = reg.staff;
+                    } else {
+                        document.getElementById('val-staff-row').style.display = 'none';
+                    }
+                } else if (reg && !reg.aprobado) {
+                    valCard.style.setProperty('--team-color', '#ffc800');
+                    valCard.style.setProperty('--team-glow', 'rgba(255, 200, 0, 0.4)');
+                    document.querySelector('.val-status-icon').style.color = "#ffc800";
+                    document.querySelector('.val-status-icon').className = "fas fa-exclamation-triangle val-status-icon";
+                    document.querySelector('.val-status-title').innerText = "REGISTRO PENDIENTE";
+                    document.getElementById('val-team-badge').style.display = 'none';
+                    
+                    document.getElementById('val-nombre').innerText = reg.nombre;
+                    document.getElementById('val-origen').innerText = reg.origen;
+                    document.getElementById('val-etapa').innerText = reg.etapa;
+                    document.getElementById('val-talleres').innerHTML = '<span style="color:var(--text-muted); font-size:0.85rem;">No aprobado aún</span>';
+                    document.getElementById('val-staff-row').style.display = 'none';
+                } else {
+                    valCard.style.setProperty('--team-color', '#ff3333');
+                    valCard.style.setProperty('--team-glow', 'rgba(255, 51, 51, 0.4)');
+                    document.querySelector('.val-status-icon').style.color = "#ff3333";
+                    document.querySelector('.val-status-icon').className = "fas fa-times-circle val-status-icon";
+                    document.querySelector('.val-status-title').innerText = "ACCESO DENEGADO";
+                    document.getElementById('val-team-badge').style.display = 'none';
+                    
+                    document.getElementById('val-nombre').innerText = "CÓDIGO NO VÁLIDO";
+                    document.getElementById('val-nombre').style.color = "#ff3333";
+                    document.getElementById('val-origen').innerText = "-";
+                    document.getElementById('val-etapa').innerText = "-";
+                    document.getElementById('val-talleres').innerHTML = '-';
+                    document.getElementById('val-staff-row').style.display = 'none';
+                }
+            }
+        }
+
+        // ============================================================
+        // FUNCIONES DE UI Y COMPROBANTE
+        // ============================================================
+        document.addEventListener('click', () => {
+            const audio = document.getElementById('bg-audio');
+            if (audio && audio.paused) audio.play().catch(()=>{});
+        }, { once: false });
+
+        let saberOn = false;
+        document.getElementById('lightsaber-container').addEventListener('click', () => {
+            const s = document.getElementById('lightsaber');
+            saberOn = !saberOn;
+            if (saberOn) {
+                s.style.height = '70px'; s.style.opacity = '1';
+                s.style.animation = 'saberPulse 0.4s ease-in-out infinite alternate';
+            } else {
+                s.style.height = '0px'; s.style.opacity = '0.3';
+            }
+        });
+
+        // Manejo del archivo de comprobante
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validar que sea imagen
+            if (!file.type.startsWith('image/')) {
+                alert('Por favor, selecciona una imagen (JPG, PNG, etc.).');
+                event.target.value = '';
+                return;
+            }
+
+            // Validar tamaño máximo (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('La imagen es demasiado grande (máx. 5MB). Intenta comprimirla o tomar una foto más ligera.');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                // Comprimir la imagen usando canvas
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 800;
+                    const scale = Math.min(MAX_WIDTH / img.width, 1);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    // Calidad 0.7 para reducir peso
+                    const base64 = canvas.toDataURL('image/jpeg', 0.7);
+                    
+                    comprobanteBase64 = base64;
+                    
+                    // Actualizar UI
+                    const box = document.getElementById('upload-box');
+                    const fileName = document.getElementById('file-name');
+                    const preview = document.getElementById('upload-preview');
+                    const uploadText = document.getElementById('upload-text');
+                    const uploadIcon = document.getElementById('upload-icon');
+                    
+                    box.classList.add('has-file');
+                    fileName.innerText = file.name;
+                    uploadText.innerText = '¡Comprobante listo! Haz clic para cambiar';
+                    uploadIcon.className = 'fas fa-check-circle';
+                    uploadIcon.style.color = '#00ff64';
+                    preview.src = base64;
+                    preview.style.display = 'block';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // FONDO DE ESTRELLAS
+        const canvas = document.getElementById('hyperspace');
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        const numStars = 150;
+        let stars = [];
+        let speed = 0.5;
+        let targetSpeed = 0.5;
+        let isJumping = false;
+
+        function initStars() {
+            stars = [];
+            for (let i=0; i<numStars; i++) {
+                stars.push({ x: Math.random()*width-width/2, y: Math.random()*height-height/2, z: Math.random()*width, color: Math.random()>0.4?'#ffffff':'#00f3ff', size: Math.random()*1.8+0.5 });
+            }
+        }
+
+        function animateStars() {
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.fillRect(0,0,width,height);
+            speed += (targetSpeed-speed)*0.08;
+            for (let i=0; i<numStars; i++) {
+                let star = stars[i];
+                star.z -= speed;
+                if (star.z <= 0) { star.x = Math.random()*width-width/2; star.y = Math.random()*height-height/2; star.z = width; }
+                let k = 500/star.z;
+                let px = star.x*k+width/2;
+                let py = star.y*k+height/2;
+                if (px>=0 && px<=width && py>=0 && py<=height) {
+                    let size = (1-star.z/width)*2.8*star.size;
+                    let stretch = isJumping ? speed*0.8 : 1;
+                    ctx.beginPath();
+                    ctx.strokeStyle = star.color;
+                    ctx.lineWidth = size;
+                    let prevK = 500/(star.z+stretch);
+                    ctx.moveTo(px,py);
+                    ctx.lineTo(star.x*prevK+width/2, star.y*prevK+height/2);
+                    ctx.stroke();
+                }
+            }
+            requestAnimationFrame(animateStars);
+        }
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initStars();
+        });
+        initStars();
+        animateStars();
+
+        (function createParticles() {
+            const container = document.getElementById('particles-container');
+            for (let i=0; i<40; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random()*100+'%';
+                p.style.width = (Math.random()*3+2)+'px';
+                p.style.height = p.style.width;
+                p.style.animationDuration = (Math.random()*15+10)+'s';
+                p.style.animationDelay = (Math.random()*15)+'s';
+                p.style.opacity = Math.random()*0.4+0.1;
+                container.appendChild(p);
+            }
+        })();
+
+        // NAVEGACIÓN
+        function goToLogin() {
+            executeJumpSequence(() => {
+                document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                document.getElementById('hero-section').style.display = 'none'; 
+                document.getElementById('login-section').style.display = 'block';
+                backToLoginOptions();
+            });
+        }
+
+        function showRegisterForm() {
+            executeJumpSequence(() => {
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('register-section').style.display = 'block';
+                document.getElementById('register-form-container').style.display = 'block';
+                document.getElementById('jedi-success-message').style.display = 'none';
+                // Resetear comprobante
+                comprobanteBase64 = null;
+                const box = document.getElementById('upload-box');
+                const fileName = document.getElementById('file-name');
+                const preview = document.getElementById('upload-preview');
+                const uploadText = document.getElementById('upload-text');
+                const uploadIcon = document.getElementById('upload-icon');
+                const fileInput = document.getElementById('reg-comprobante');
+                if (box) {
+                    box.classList.remove('has-file');
+                    fileName.innerText = '';
+                    preview.style.display = 'none';
+                    preview.src = '';
+                    uploadText.innerText = 'Haz clic aquí para seleccionar tu comprobante';
+                    uploadIcon.className = 'fas fa-cloud-upload-alt';
+                    uploadIcon.style.color = '';
+                    fileInput.value = '';
+                }
+            });
+        }
+
+        function showLoginForm() {
+            document.getElementById('login-options').style.display = 'none';
+            document.getElementById('user-login-form').style.display = 'block';
+            document.getElementById('admin-login-form').style.display = 'none';
+        }
+
+        function showAdminLogin() {
+            document.getElementById('login-options').style.display = 'none';
+            document.getElementById('user-login-form').style.display = 'none';
+            document.getElementById('admin-login-form').style.display = 'block';
+        }
+
+        function backToLoginOptions() {
+            document.getElementById('login-options').style.display = 'flex';
+            document.getElementById('user-login-form').style.display = 'none';
+            document.getElementById('admin-login-form').style.display = 'none';
+        }
+
+        function generateCode(estado) {
+            let prefijo = 'REG';
+            const abreviaciones = { 'Pachuca': 'PCH', 'Aguascalientes': 'AGS', 'Irapuato': 'IRT', 'San Luis Potosí': 'SLP', 'Durango': 'DGO', 'León': 'LEO' };
+            if (abreviaciones[estado]) prefijo = abreviaciones[estado];
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let sufijo = '';
+            for (let i = 0; i < 4; i++) sufijo += chars.charAt(Math.floor(Math.random() * chars.length));
+            return prefijo + '-' + sufijo;
+        }
+
+        // REGISTRO CON COMPROBANTE
+        async function submitRegistration(event) {
+            event.preventDefault();
+            if(!dbReady) { alert("Conectando con la base de datos, espera un momento..."); return; }
+
+            if (!comprobanteBase64) {
+                alert('Por favor, sube tu comprobante de pago antes de enviar el registro.');
+                return;
+            }
+
+            const nombre = document.getElementById('reg-nombre').value.trim();
+            const origen = document.getElementById('reg-origen').value;
+            const edad = document.getElementById('reg-edad').value;
+            const telefono = document.getElementById('reg-telefono').value.trim();
+            const etapa = document.getElementById('reg-etapa').value;
+            const hospedaje = document.getElementById('reg-hospedaje').value;
+            const nuevoCodigo = generateCode(origen);
+
+            const nuevoRegistro = {
+                codigo: nuevoCodigo, nombre, origen, edad, telefono, etapa, hospedaje, 
+                aprobado: false, talleresElegidos: [], staff: null, equipoId: null,
+                comprobante: comprobanteBase64,
+                timestamp: Date.now()
+            };
+
+            try {
+                await window.firebaseSetDoc(window.firebaseDoc(window.db, "registros", nuevoCodigo), nuevoRegistro);
+                registros.push(nuevoRegistro);
+
+                document.getElementById('generated-code').innerText = nuevoCodigo;
+                document.getElementById('register-form-container').style.display = 'none';
+                document.getElementById('jedi-success-message').style.display = 'block';
+            } catch (e) {
+                console.error("Error al registrar:", e);
+                alert("Hubo un error al guardar en la nube. Intenta de nuevo. Si el problema persiste, avisa al Consejo.");
+            }
+        }
+
+        // LOGIN USUARIO
+        function loginUser() {
+            if(!dbReady) { alert("Conectando con la base de datos, espera un momento..."); return; }
+            const code = document.getElementById('login-code').value.trim().toUpperCase();
+            if (!code) { alert('Por favor, ingresa tu código.'); return; }
+
+            const registro = registros.find(r => r.codigo === code);
+            if (!registro) { alert('Código no encontrado. Verifica tu código o regístrate.'); return; }
+
+            if (registro.aprobado) {
+                currentUser = registro;
+                executeJumpSequence(() => {
+                    document.getElementById('login-section').style.display = 'none';
+                    document.getElementById('user-approved-section').style.display = 'block';
+                    document.getElementById('chat-fab').style.display = 'flex';
+                    renderUserDashboard();
+                });
+            } else {
+                alert('Tu código aún no ha sido aprobado por el Consejo. Por favor, espera o verifica tu transferencia.');
+            }
+        }
+
+        // LOGIN ADMIN
+        async function loginAdmin() {
+            if(!dbReady) { alert("Conectando con la base de datos, espera un momento..."); return; }
+            const pass = document.getElementById('admin-pass').value;
+            if (pass === 'REGCEN2027@') {
+                document.getElementById('admin-pass').value = '';
+                await cargarRegistrosDesdeFirebase(); 
+                executeJumpSequence(() => {
+                    document.getElementById('login-section').style.display = 'none';
+                    document.getElementById('admin-dashboard').style.display = 'block';
+                    document.getElementById('chat-fab').style.display = 'none';
+                    renderAdminDashboard();
+                });
+            } else {
+                alert('Contraseña incorrecta. Acceso denegado.');
+            }
+        }
+
+        // REGISTRO MANUAL (ADMIN)
+        async function manualRegister() {
+            if(!dbReady) { alert("Conectando con la base de datos..."); return; }
+
+            const nombre = document.getElementById('manual-nombre').value.trim();
+            const origen = document.getElementById('manual-origen').value;
+            const edad = document.getElementById('manual-edad').value;
+            const telefono = document.getElementById('manual-telefono').value.trim();
+            const etapa = document.getElementById('manual-etapa').value;
+            const hospedaje = document.getElementById('manual-hospedaje').value;
+
+            if (!nombre || !origen || !edad || !telefono || !etapa || !hospedaje) {
+                alert('Completa todos los campos del registro manual.');
+                return;
+            }
+
+            const nuevoCodigo = generateCode(origen);
+            
+            // Asignar equipo al azar entre los menos poblados
+            let conteoEquipos = [0,0,0,0,0,0];
+            registros.forEach(r => { if(r.aprobado && r.equipoId !== null) conteoEquipos[r.equipoId]++; });
+            let minCount = Math.min(...conteoEquipos);
+            let equiposDisponibles = [];
+            conteoEquipos.forEach((count, eqId) => { if(count === minCount) equiposDisponibles.push(eqId); });
+            let assignedTeam = equiposDisponibles[Math.floor(Math.random() * equiposDisponibles.length)];
+
+            const nuevoRegistro = {
+                codigo: nuevoCodigo, nombre, origen, edad, telefono, etapa, hospedaje, 
+                aprobado: true, talleresElegidos: [], staff: null, equipoId: assignedTeam,
+                comprobante: null,
+                timestamp: Date.now()
+            };
+
+            try {
+                await window.firebaseSetDoc(window.firebaseDoc(window.db, "registros", nuevoCodigo), nuevoRegistro);
+                registros.push(nuevoRegistro);
+                
+                // Limpiar formulario
+                document.getElementById('manual-nombre').value = '';
+                document.getElementById('manual-edad').value = '';
+                document.getElementById('manual-telefono').value = '';
+                document.getElementById('manual-origen').value = '';
+                document.getElementById('manual-etapa').value = '';
+                document.getElementById('manual-hospedaje').value = '';
+
+                alert(`Participante registrado y aprobado. Código: ${nuevoCodigo}\nEquipo: ${EQUIPOS_SW[assignedTeam].nombre}`);
+                renderAdminDashboard();
+            } catch (e) {
+                console.error("Error en registro manual:", e);
+                alert("Error al guardar en la base de datos.");
+            }
+        }
+
+        // MODAL DE COMPROBANTE
+        function openComprobanteModal(codigo) {
+            const reg = registros.find(r => r.codigo === codigo);
+            const modal = document.getElementById('comprobante-modal');
+            const body = document.getElementById('modal-body');
+            
+            if (!reg) return;
+
+            if (reg.comprobante) {
+                body.innerHTML = `
+                    <p style="margin-bottom:10px; color:var(--text-bright); font-weight:700;">${reg.nombre} <span style="color:var(--neon-cyan); font-family:monospace;">(${reg.codigo})</span></p>
+                    <img src="${reg.comprobante}" alt="Comprobante de ${reg.nombre}">
+                    <p style="margin-top:10px; font-size:0.8rem; color:var(--text-muted);">Comprobante subido el ${new Date(reg.timestamp).toLocaleString('es-MX')}</p>
+                `;
+            } else {
+                body.innerHTML = `<div class="no-img"><i class="fas fa-file-excel" style="font-size:2rem; display:block; margin-bottom:10px;"></i>Este participante no ha subido comprobante (registro manual o pendiente).</div>`;
+            }
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('comprobante-modal').classList.remove('active');
+        }
+
+        // ASISTENTE IA CONSEJO
+        function consultarIAAdmin(tipo) {
+            const out = document.getElementById('ia-admin-output');
+            out.style.display = 'block';
+            out.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analizando base de datos...';
+
+            setTimeout(() => {
+                let html = '';
+                const aprobados = registros.filter(r => r.aprobado);
+
+                if (tipo === 'resumen') {
+                    const total = registros.length;
+                    const pendientes = total - aprobados.length;
+                    const hospedajeSi = aprobados.filter(r => r.hospedaje === 'Sí').length;
+                    const conComp = registros.filter(r => r.comprobante).length;
+                    html = `<strong>> REPORTE GENERAL</strong><br><br>
+                            • Total de registros en sistema: <b>${total}</b><br>
+                            • Participantes aprobados: <b style="color:#00ff64">${aprobados.length}</b><br>
+                            • Pendientes por aprobar: <b style="color:#ffc800">${pendientes}</b><br>
+                            • Con comprobante subido: <b style="color:var(--neon-cyan)">${conComp}</b><br>
+                            • Requieren hospedaje: <b>${hospedajeSi} personas</b><br>
+                            • Asistencia confirmada de: ${[...new Set(aprobados.map(r => r.origen))].join(', ')}.`;
+                
+                } else if (tipo === 'origenes') {
+                    let conteo = {};
+                    aprobados.forEach(r => { conteo[r.origen] = (conteo[r.origen] || 0) + 1; });
+                    html = `<strong>> PARTICIPANTES POR PROCEDENCIA</strong><br><br>`;
+                    for (const [origen, count] of Object.entries(conteo)) {
+                        html += `• ${origen}: <b>${count} personas</b><br>`;
+                    }
+                
+                } else if (tipo === 'talleres') {
+                    let conteo = Array(9).fill(0);
+                    aprobados.forEach(r => {
+                        if(r.talleresElegidos) r.talleresElegidos.forEach(id => conteo[id]++);
+                    });
+                    html = `<strong>> DEMANDA DE TALLERES (Inscritos)</strong><br><br>`;
+                    LISTA_TALLERES.forEach((nombre, i) => {
+                        let alerta = conteo[i] >= 20 ? ' <span style="color:#ffc800">(Casi lleno)</span>' : '';
+                        html += `• ${nombre}: <b>${conteo[i]} / 25</b>${alerta}<br>`;
+                    });
+
+                } else if (tipo === 'staff') {
+                    let conteo = {};
+                    aprobados.forEach(r => { if(r.staff) conteo[r.staff] = (conteo[r.staff] || 0) + 1; });
+                    html = `<strong>> APOYO COMO STAFF (Coordinadores)</strong><br><br>`;
+                    if (Object.keys(conteo).length === 0) html += `Aún no hay coordinadores registrados en el staff.`;
+                    else {
+                        for (const [area, count] of Object.entries(conteo)) {
+                            html += `• Área de ${area}: <b>${count} coordinadores</b><br>`;
+                        }
+                    }
+
+                } else if (tipo === 'equipos') {
+                    let conteo = [0,0,0,0,0,0];
+                    aprobados.forEach(r => { if(r.equipoId !== null) conteo[r.equipoId]++; });
+                    html = `<strong>> BALANCE DE EQUIPOS</strong><br><br>`;
+                    EQUIPOS_SW.forEach((eq, i) => {
+                        let status = conteo[i] === Math.min(...conteo) ? ' (Prioridad para nuevos)' : '';
+                        html += `• <span style="color:${eq.color}">${eq.nombre}</span>: <b>${conteo[i]} miembros</b>${status}<br>`;
+                    });
+                }
+
+                out.innerHTML = html;
+            }, 600);
+        }
+
+        // CHAT IA USUARIO
+        function toggleChat() {
+            const win = document.getElementById('chat-window');
+            win.style.display = win.style.display === 'flex' ? 'none' : 'flex';
+            if(win.style.display === 'flex') document.getElementById('chat-input').focus();
+        }
+
+        function handleChatEnter(e) {
+            if (e.key === 'Enter') sendUserMessage();
+        }
+
+        function sendUserMessage() {
+            const input = document.getElementById('chat-input');
+            let msg = input.value.trim();
+            if (!msg) return;
+
+            const body = document.getElementById('chat-body');
+            const badWords = ['puta', 'mierda', 'pendejo', 'cabron', 'idiota', 'estupido', 'hack', 'admin', '123', 'contraseña'];
+            const isBad = badWords.some(w => msg.toLowerCase().includes(w));
+
+            const userDiv = document.createElement('div');
+            userDiv.className = 'chat-msg user';
+            userDiv.innerText = msg;
+            body.appendChild(userDiv);
+            input.value = '';
+            body.scrollTop = body.scrollHeight;
+
+            setTimeout(() => {
+                const botDiv = document.createElement('div');
+                botDiv.className = 'chat-msg bot';
+                let lower = msg.toLowerCase();
+                let response = "";
+
+                if (isBad) {
+                    response = "Joven padawan, recuerda que un Jedi busca la paz y el respeto. No tolero ese tipo de lenguaje. Por favor, mantengamos una conversación edificante y caritativa.";
+                } else if (lower.includes('hospedaje') || lower.includes('dormir') || lower.includes('hotel')) {
+                    response = "El hospedaje está incluido para quienes lo solicitaron. Se te asignará un lugar con otros miembros de tu equipo. Recuerda traer tu sleeping bag y artículos de aseo personal. ¡La convivencia es parte de la aventura!";
+                } else if (lower.includes('taller') || lower.includes('escoger')) {
+                    response = "Puedes elegir 2 talleres en tu panel principal. ¡Date prisa! El cupo es de máximo 25 personas por taller. Elige aquellos que despierten tu creatividad y te ayuden a crecer.";
+                } else if (lower.includes('qr') || lower.includes('codigo') || lower.includes('gafete')) {
+                    response = "Tu gafete digital con el código QR ya está en tu panel. Escanéalo en la entrada. Recuerda que es personal e intransferible. ¡No lo compartas!";
+                } else if (lower.includes('donde') || lower.includes('lugar') || lower.includes('ubicacion') || lower.includes('direccion')) {
+                    response = "El evento es en Calle Francisco Sarabia No. 511, Col. Fracc Niños Héroes, Irapuato, Guanajuato. C.P. 36660. Se realizará el 5 de Febrero de 2027 a las 16:00 hrs.";
+                } else if (lower.includes('equipo')) {
+                    response = "Tu equipo fue asignado por el Consejo para mantener el equilibrio. ¡Busca a tus compañeros en el evento para las dinámicas! Recuerda que trabajando juntos, como en la Orden Jedi, pueden lograr grandes cosas.";
+                } else if (lower.includes('reglas') || lower.includes('llevar') || lower.includes('ropa')) {
+                    response = "Te sugiero traer ropa cómoda, una botella de agua, tu Biblia o libreta de apuntes, y mucha actitud positiva. Las reglas principales se basan en el respeto, la puntualidad y la caridad con los demás.";
+                } else if (lower.includes('hola') || lower.includes('buenos dias') || lower.includes('que tal')) {
+                    response = "¡Hola! Que la Fuerza te acompañe. ¿Tienes dudas sobre tu registro, talleres o el evento?";
+                } else {
+                    response = "Interesante pregunta, joven padawan. No tengo esa información exacta en mi base de datos, pero puedes preguntar a los coordinadores en el evento. ¿Hay algo más sobre lo que te pueda ayudar (talleres, QR, hospedaje, ubicación, reglas)?";
+                }
+
+                botDiv.innerText = response;
+                body.appendChild(botDiv);
+                body.scrollTop = body.scrollHeight;
+            }, 800);
+        }
+
+        // RENDERIZADO ADMIN
+        function renderAdminDashboard() {
+            const total = registros.length;
+            const aprobados = registros.filter(r => r.aprobado).length;
+            const pendientes = total - aprobados;
+            const conComprobante = registros.filter(r => r.comprobante).length;
+            const conTalleres = registros.filter(r => r.talleresElegidos && r.talleresElegidos.length > 0).length;
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-approved').innerText = aprobados;
+            document.getElementById('stat-pending').innerText = pendientes;
+            document.getElementById('stat-comprobante').innerText = conComprobante;
+            document.getElementById('stat-workshops').innerText = conTalleres;
+
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML = '';
+            if (registros.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:var(--text-muted); padding:20px;">No hay registros aún.</td></tr>';
+                return;
+            }
+            
+            const sortedRegistros = [...registros].sort((a, b) => {
+                if (a.aprobado === b.aprobado) {
+                    return (b.timestamp || 0) - (a.timestamp || 0); 
+                }
+                return a.aprobado ? 1 : -1; 
+            });
+
+            sortedRegistros.forEach((reg) => {
+                let talleresHtml = '<span style="color:var(--text-muted); font-style:italic;">Ninguno</span>';
+                if (reg.talleresElegidos && reg.talleresElegidos.length > 0) {
+                    talleresHtml = reg.talleresElegidos.map(id => 
+                        `<span class="badge-workshop">${LISTA_TALLERES[id]}</span>`
+                    ).join('<br>');
+                }
+                
+                const staffHtml = reg.staff ? `<span class="badge-staff">${reg.staff}</span>` : '<span style="color:var(--text-muted);">-</span>';
+                
+                let equipoHtml = '<span style="color:var(--text-muted);">-</span>';
+                if (reg.aprobado && reg.equipoId !== null) {
+                    const eq = EQUIPOS_SW.find(e => e.id === reg.equipoId);
+                    if (eq) {
+                        equipoHtml = `<span style="color:${eq.color}; font-weight:bold;"><i class="fas ${eq.icono}"></i> ${eq.nombre}</span>`;
+                    }
+                }
+
+                const comprobanteHtml = reg.comprobante 
+                    ? `<button class="btn-sw" style="padding:5px 10px; font-size:0.7rem; border-radius:6px; background:var(--neon-cyan); color:#000; cursor:pointer;" onclick="openComprobanteModal('${reg.codigo}')"><i class="fas fa-image"></i> Ver</button>`
+                    : '<span style="color:#ff5050; font-size:0.75rem; font-weight:700;">Sin comprobante</span>';
+
+                const fechaReg = new Date(reg.timestamp || Date.now()).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-family:monospace; color:var(--neon-cyan); font-weight:bold; white-space:nowrap;">${reg.codigo}</td>
+                    <td style="font-weight:bold; min-width:120px;">${reg.nombre}</td>
+                    <td>${reg.origen}</td>
+                    <td style="white-space:nowrap;">${reg.edad} años<br><span style="color:var(--text-muted); font-size:0.75rem;">${reg.telefono}</span></td>
+                    <td style="white-space:nowrap;">${reg.etapa}<br><span style="color:var(--text-muted); font-size:0.75rem;"><i class="fas fa-bed"></i> ${reg.hospedaje}</span></td>
+                    <td style="max-width:200px;">${talleresHtml}</td>
+                    <td>${staffHtml}</td>
+                    <td>${equipoHtml}</td>
+                    <td style="text-align:center;">${comprobanteHtml}</td>
+                    <td>
+                        <span class="status-badge ${reg.aprobado ? 'status-approved' : 'status-pending'}">${reg.aprobado ? 'Aprobado' : 'Pendiente'}</span><br>
+                        <span style="font-size:0.6rem; color:var(--text-muted);">${fechaReg}</span>
+                    </td>
+                    <td style="text-align:center;">
+                        ${!reg.aprobado 
+                            ? `<button class="btn-sw" style="padding:6px 12px; font-size:0.75rem; border-radius:6px; white-space:nowrap;" onclick="approveRegistration('${reg.codigo}')"><i class="fas fa-check"></i> Aprobar</button>` 
+                            : '<span style="color:#00ff64; font-size:1.2rem;"><i class="fas fa-check-circle"></i></span>'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function approveRegistration(codigo) {
+            const index = registros.findIndex(r => r.codigo === codigo);
+            if (index !== -1) {
+                let conteoEquipos = [0,0,0,0,0,0];
+                registros.forEach(r => {
+                    if(r.aprobado && r.equipoId !== null) conteoEquipos[r.equipoId]++;
+                });
+                
+                let minCount = Math.min(...conteoEquipos);
+                let equiposDisponibles = [];
+                conteoEquipos.forEach((count, eqId) => {
+                    if(count === minCount) equiposDisponibles.push(eqId);
+                });
+                
+                let assignedTeam = equiposDisponibles[Math.floor(Math.random() * equiposDisponibles.length)];
+
+                registros[index].aprobado = true;
+                registros[index].equipoId = assignedTeam;
+
+                try {
+                    await window.firebaseUpdateDoc(window.firebaseDoc(window.db, "registros", codigo), {
+                        aprobado: true,
+                        equipoId: assignedTeam
+                    });
+                    renderAdminDashboard();
+                } catch (e) {
+                    console.error("Error al aprobar:", e);
+                    alert("Error al actualizar en la base de datos.");
+                }
+            }
+        }
+
+        // RENDERIZADO USUARIO
+        function renderUserDashboard() {
+            if (!currentUser) return;
+
+            document.getElementById('dash-user-name').innerText = currentUser.nombre;
+            document.getElementById('dash-user-origin').innerText = currentUser.origen;
+            document.getElementById('dash-user-code').innerText = currentUser.codigo;
+
+            const eq = EQUIPOS_SW.find(e => e.id === currentUser.equipoId);
+            const card = document.getElementById('user-credential');
+            const icon = document.getElementById('cred-team-icon');
+            const name = document.getElementById('cred-team-name');
+            
+            if (eq) {
+                card.style.setProperty('--team-color', eq.color);
+                card.style.setProperty('--team-glow', eq.glow);
+                icon.className = `fas ${eq.icono} hologram-icon`;
+                name.innerText = eq.nombre;
+            } else {
+                card.style.setProperty('--team-color', 'var(--accent-color)');
+                card.style.setProperty('--team-glow', 'var(--faction-glow)');
+                icon.className = `fas fa-shield-alt hologram-icon`;
+                name.innerText = "SIN EQUIPO";
+            }
+
+            renderWorkshops();
+
+            const staffSection = document.getElementById('staff-section');
+            if (currentUser.etapa === 'Pre-coordinadores' || currentUser.etapa === 'Coordinadores') {
+                staffSection.style.display = 'block';
+                document.querySelectorAll('.staff-option').forEach(opt => {
+                    if (opt.querySelector('span').innerText.trim() === currentUser.staff) {
+                        opt.classList.add('selected');
+                    } else {
+                        opt.classList.remove('selected');
+                    }
+                });
+                if(currentUser.staff) document.getElementById('staff-save-btn').style.display = 'none';
+            } else {
+                staffSection.style.display = 'none';
+            }
+
+            startCountdown();
+        }
+
+        function renderWorkshops() {
+            const grid = document.getElementById('workshop-grid');
+            grid.innerHTML = '';
+
+            LISTA_TALLERES.forEach((nombre, index) => {
+                const id = index; 
+                const count = registros.filter(r => r.talleresElegidos && r.talleresElegidos.includes(id)).length;
+                const isFull = count >= 25;
+                const isSelected = currentUser.talleresElegidos.includes(id);
+                const desc = TALLERES_DESC[index];
+
+                const card = document.createElement('div');
+                card.className = `workshop-card ${isSelected ? 'selected' : ''} ${isFull && !isSelected ? 'full' : ''}`;
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="workshop-title">${nombre}</div>
+                        <div class="workshop-desc">${desc}</div>
+                    </div>
+                    <div>
+                        <div class="workshop-capacity">Cupo: ${count} / 25</div>
+                        <div class="capacity-bar"><div class="capacity-fill" style="width: ${(count/25)*100}%"></div></div>
+                        <button class="btn-select-ws ${isSelected ? 'selected-btn' : ''}" 
+                            ${isSelected || isFull || (currentUser.talleresElegidos.length >= 2 && !isSelected) ? 'disabled' : ''}
+                            onclick="toggleWorkshop(${id})">
+                            ${isSelected ? 'Seleccionado' : (isFull ? 'Lleno' : (currentUser.talleresElegidos.length >= 2 ? 'Límite alcanzado' : 'Seleccionar'))}
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function toggleWorkshop(id) {
+            if (!currentUser) return;
+
+            const index = currentUser.talleresElegidos.indexOf(id);
+
+            if (index !== -1) {
+                currentUser.talleresElegidos.splice(index, 1);
+            } else {
+                if (currentUser.talleresElegidos.length >= 2) {
+                    alert('Solo puedes elegir 2 talleres. Desmarca uno para cambiar.');
+                    return;
+                }
+                const count = registros.filter(r => r.talleresElegidos && r.talleresElegidos.includes(id)).length;
+                if (count >= 25) {
+                    alert('Este taller ya está lleno.');
+                    return;
+                }
+                currentUser.talleresElegidos.push(id);
+            }
+
+            const idx = registros.findIndex(r => r.codigo === currentUser.codigo);
+            if (idx !== -1) { 
+                registros[idx] = currentUser; 
+                try {
+                    await window.firebaseUpdateDoc(window.firebaseDoc(window.db, "registros", currentUser.codigo), {
+                        talleresElegidos: currentUser.talleresElegidos
+                    });
+                } catch(e) {
+                    console.error("Error guardando taller:", e);
+                }
+            }
+
+            renderWorkshops();
+        }
+
+        function selectStaff(area, element) {
+            document.querySelectorAll('.staff-option').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('staff-save-btn').style.display = 'block';
+            document.getElementById('staff-save-btn').dataset.area = area;
+        }
+
+        async function saveStaffSelection() {
+            if (!currentUser) return;
+            const btn = document.getElementById('staff-save-btn');
+            const area = btn.dataset.area;
+            if (!area) return;
+
+            currentUser.staff = area;
+            const idx = registros.findIndex(r => r.codigo === currentUser.codigo);
+            if (idx !== -1) { 
+                registros[idx] = currentUser; 
+                try {
+                    await window.firebaseUpdateDoc(window.firebaseDoc(window.db, "registros", currentUser.codigo), {
+                        staff: area
+                    });
+                } catch(e) {
+                    console.error("Error guardando staff:", e);
+                }
+            }
+            
+            alert('Te has unido al staff en: ' + area);
+            btn.style.display = 'none';
+        }
+
+        // TEMPORIZADOR
+        let countdownInterval;
+        function startCountdown() {
+            if (countdownInterval) clearInterval(countdownInterval);
+            
+            countdownInterval = setInterval(() => {
+                const now = new Date().getTime();
+                const distance = EVENT_DATE - now;
+
+                if (distance < 0) {
+                    clearInterval(countdownInterval);
+                    document.getElementById('countdown-timer').innerHTML = '<div style="color:var(--gold); font-family:Montserrat; font-size:1.5rem; font-weight:900; text-shadow:0 0 20px var(--gold);">¡EL EVENTO HA COMENZADO!</div>';
+                    return;
+                }
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById('days').innerText = String(days).padStart(2, '0');
+                document.getElementById('hours').innerText = String(hours).padStart(2, '0');
+                document.getElementById('minutes').innerText = String(minutes).padStart(2, '0');
+                document.getElementById('seconds').innerText = String(seconds).padStart(2, '0');
+            }, 1000);
+        }
+
+        function logout() {
+            currentUser = null;
+            if (countdownInterval) clearInterval(countdownInterval);
+            window.history.replaceState({}, document.title, window.location.pathname);
+            executeJumpSequence(() => {
+                document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+                document.getElementById('hero-section').style.display = 'flex';
+                document.getElementById('chat-fab').style.display = 'none';
+                document.getElementById('chat-window').style.display = 'none';
+                backToLoginOptions();
+            });
+        }
+
+        function closeValidation() {
+            window.location.href = "https://lyriclawyer.github.io/Encuentro-ads-REGCEN/"; 
+        }
+
+        // EFECTO HYPERESPACIO
+        const flashOverlay = document.getElementById('flash-overlay');
+
+        function executeJumpSequence(cb) {
+            isJumping = true;
+            canvas.style.zIndex = "9995";
+            targetSpeed = 85;
+            setTimeout(() => { flashOverlay.style.opacity = '1'; }, 900);
+            setTimeout(() => { cb(); window.scrollTo(0,0); }, 1100);
+            setTimeout(() => {
+                flashOverlay.style.opacity = '0';
+                targetSpeed = 0.5;
+                canvas.style.zIndex = "-1";
+                isJumping = false;
+            }, 1300);
+        }
+
+    </script>
+</body>
+</html>

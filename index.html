@@ -122,7 +122,6 @@
         .form-group:focus-within .form-label { color: var(--accent-color); }
         .form-select option { background: #151515; color: #fff; }
 
-        /* Bloque de datos bancarios dentro del registro */
         .bank-info-box {
             background: rgba(250, 222, 75, 0.05);
             border: 1px dashed var(--gold);
@@ -148,7 +147,6 @@
         }
         .bank-info-box .bank-option:last-child { margin-bottom: 0; }
 
-        /* Upload comprobante corregido */
         .upload-box {
             display: flex;
             flex-direction: column;
@@ -177,7 +175,6 @@
             border: 1px solid var(--sw-border);
         }
 
-        /* Dashboard Admin */
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 25px; }
         .stat-card { background: var(--sw-gray); border: 1px solid var(--sw-border); border-radius: 12px; padding: 15px; text-align: center; transition: transform 0.3s, box-shadow 0.3s; }
         .stat-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,243,255,0.1); border-color: rgba(0,243,255,0.3); }
@@ -207,11 +204,9 @@
         
         @keyframes glowPulse { 0% { text-shadow: 0 0 20px rgba(250, 222, 75, 0.2); } 100% { text-shadow: 0 0 60px rgba(250, 222, 75, 0.5), 0 0 100px rgba(250, 222, 75, 0.2); } }
 
-        /* Dashboard Usuario */
         .user-dashboard-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; max-width: 900px; margin: 0 auto 30px auto; }
         @media (max-width: 768px) { .user-dashboard-grid { grid-template-columns: 1fr; } }
 
-        /* Gafete / Credencial */
         .credential-card { 
             background: linear-gradient(135deg, #1a1a2e, #0f0f1a); 
             border-radius: 16px; padding: 0; text-align: center; position: relative; overflow: hidden; 
@@ -277,7 +272,6 @@
         .map-container iframe { width: 100%; height: 100%; border: none; filter: grayscale(80%) contrast(120%) invert(90%) hue-rotate(180deg); transition: filter 0.3s; }
         .map-container:hover iframe { filter: grayscale(0%) contrast(100%) invert(0%) hue-rotate(0deg); }
 
-        /* Temporizador */
         .countdown-container { text-align: center; margin: 20px auto; max-width: 900px; padding: 20px; background: rgba(0,0,0,0.5); border-radius: 12px; border: 1px dashed var(--sw-border); transition: border-color 0.3s; }
         .countdown-container:hover { border-color: var(--accent-color); }
         .countdown-title { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.2rem; color: var(--gold); margin-bottom: 15px; text-transform: uppercase; }
@@ -287,7 +281,6 @@
         .time-box .num { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.8rem; color: #fff; display: block; line-height: 1; }
         .time-box .label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
 
-        /* Talleres */
         .section-subtitle { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.3rem; color: var(--gold); text-transform: uppercase; margin: 30px auto 15px auto; max-width: 900px; border-left: 4px solid var(--accent-color); padding-left: 10px; }
         .workshop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; max-width: 900px; margin: 0 auto; }
         .workshop-card { background: var(--sw-gray); border: 1px solid var(--sw-border); border-radius: 12px; padding: 15px; transition: all 0.3s ease; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
@@ -304,7 +297,6 @@
         .btn-select-ws.selected-btn { background: var(--gold); border-color: var(--gold); color: #000; cursor: default; box-shadow: 0 0 10px rgba(250,222,75,0.4); }
         .btn-select-ws:disabled { border-color: #555; color: #555; cursor: not-allowed; background: transparent; }
 
-        /* Staff */
         .staff-form { max-width: 900px; margin: 0 auto; background: var(--sw-gray); border: 1px solid var(--sw-border); border-radius: 12px; padding: 20px; }
         .staff-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
         .staff-option { background: #000; border: 1px solid var(--sw-border); padding: 15px; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s ease; display: flex; flex-direction: column; align-items: center; }
@@ -315,7 +307,6 @@
         .staff-option span { font-weight: 700; font-size: 1rem; text-transform: uppercase; margin-bottom: 5px; }
         .staff-desc { font-size: 0.75rem; color: var(--text-muted); font-style: italic; }
 
-        /* --- VALIDACIÓN DE DATOS (QR) --- */
         #validation-section { display: none; align-items: center; justify-content: center; height: 100vh; padding: 20px; }
         .validation-card { 
             background: linear-gradient(180deg, #0a0a0a 0%, #000000 100%); 
@@ -354,7 +345,6 @@
         .val-tags { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
         .val-tag { background: rgba(0,243,255,0.1); border: 1px solid var(--neon-cyan); color: var(--neon-cyan); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; }
 
-        /* Modal para ver comprobantes */
         .modal-overlay {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background: rgba(0,0,0,0.9); z-index: 2000;
@@ -380,7 +370,6 @@
         .modal-body img { max-width: 100%; border-radius: 8px; border: 1px solid var(--sw-border); }
         .modal-body .no-img { color: var(--text-muted); font-style: italic; padding: 30px; }
 
-        /* Chat IA Flotante */
         .chat-fab { position: fixed; bottom: 30px; right: 20px; background: var(--accent-color); color: #000; width: 60px; height: 60px; border-radius: 50%; display: none; align-items: center; justify-content: center; font-size: 1.8rem; box-shadow: 0 4px 15px rgba(0,243,255,0.4); cursor: pointer; z-index: 1000; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         .chat-fab:hover { transform: scale(1.1) rotate(10deg); }
         .chat-window { position: fixed; bottom: 100px; right: 20px; width: 350px; max-width: calc(100vw - 40px); height: 500px; max-height: calc(100vh - 120px); background: var(--sw-gray); border: 2px solid var(--accent-color); border-radius: 16px; display: none; flex-direction: column; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.8); overflow: hidden; transform-origin: bottom right; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
@@ -399,7 +388,6 @@
         .chat-input-area button { background: var(--accent-color); border: none; color: #000; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s;}
         .chat-input-area button:hover { transform: scale(1.1) rotate(15deg); }
 
-        /* Panel IA Consejo */
         .consejo-ia-panel { background: rgba(0, 243, 255, 0.03); border: 1px solid rgba(0, 243, 255, 0.3); border-radius: 12px; padding: 20px; margin-bottom: 25px; transition: background 0.3s; }
         .consejo-ia-panel:hover { background: rgba(0, 243, 255, 0.05); }
         .consejo-ia-panel h3 { font-family: 'Montserrat', sans-serif; color: var(--neon-cyan); font-size: 1.1rem; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
@@ -422,7 +410,6 @@
         .fade-in { animation: fadeIn 0.6s ease forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Formulario rápido de registro manual en admin */
         .admin-manual-reg {
             background: #0a0a0a; border: 1px solid var(--sw-border); border-radius: 12px;
             padding: 20px; margin-bottom: 25px;
@@ -457,7 +444,6 @@
     <canvas id="hyperspace"></canvas>
     <div id="particles-container"></div>
 
-    <!-- Botón flotante para volver al inicio -->
     <div class="home-fab" onclick="logout()" title="Volver al inicio">
         <img src="REGCEN.jpeg" alt="Inicio" onerror="this.style.display='none'">
     </div>
@@ -470,7 +456,6 @@
         <source src="FOUND SOUND.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- CHAT IA FLOTANTE -->
     <div class="chat-fab" id="chat-fab" onclick="toggleChat()">
         <i class="fas fa-robot"></i>
     </div>
@@ -488,7 +473,6 @@
         </div>
     </div>
 
-    <!-- MODAL PARA VER COMPROBANTES -->
     <div class="modal-overlay" id="comprobante-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -496,12 +480,10 @@
                 <i class="fas fa-times modal-close" onclick="closeModal()"></i>
             </div>
             <div class="modal-body" id="modal-body">
-                <!-- Se llena con JS -->
             </div>
         </div>
     </div>
 
-    <!-- SECCIÓN 1: INICIO -->
     <section id="hero-section">
         <img src="REGCEN.jpeg" alt="REGCEN" style="height: 80px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 0 30px rgba(0,243,255,0.5); animation: pulseIcon 3s infinite alternate;" onerror="this.style.display='none'">
         <h1 class="hero-title sw-font">Encuentro<br>Regional REGCEN</h1>
@@ -509,7 +491,6 @@
         <button class="btn-sw" onclick="goToLogin()"><i class="fas fa-rocket"></i> Saltar al hiperespacio</button>
     </section>
 
-    <!-- SECCIÓN 2: LOGIN / ACCESO -->
     <section id="login-section" class="app-section">
         <div class="form-container fade-in">
             <div class="form-header">
@@ -544,7 +525,6 @@
         </div>
     </section>
 
-    <!-- SECCIÓN 3: REGISTRO UNIFICADO (DATOS + BANCO + COMPROBANTE) -->
     <section id="register-section" class="app-section">
         <div class="form-container fade-in" id="register-form-container">
             <div class="form-header">
@@ -598,7 +578,6 @@
                     </select>
                 </div>
 
-                <!-- DATOS BANCARIOS EN LA MISMA PANTALLA -->
                 <div class="bank-info-box">
                     <h4><i class="fas fa-university"></i> Datos para tu inscripción</h4>
                     <div class="bank-option">
@@ -618,7 +597,6 @@
                     </p>
                 </div>
 
-                <!-- SUBIR COMPROBANTE -->
                 <div class="form-group">
                     <label class="form-label"><i class="fas fa-camera"></i> Sube tu comprobante de pago</label>
                     <label class="upload-box" id="upload-box" for="reg-comprobante">
@@ -645,7 +623,6 @@
         </div>
     </section>
 
-    <!-- SECCIÓN 4: DASHBOARD ADMINISTRADOR -->
     <section id="admin-dashboard" class="app-section" style="max-width: 1400px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap;">
             <h2 class="sw-font" style="font-size:2rem;">Sala del Consejo</h2>
@@ -660,7 +637,6 @@
             <div class="stat-card"><h4>Talleres Elegidos</h4><div class="value" id="stat-workshops" style="color:var(--gold);">0</div></div>
         </div>
 
-        <!-- REGISTRO MANUAL DE PARTICIPANTES (CONSEJO) -->
         <div class="admin-manual-reg">
             <h3><i class="fas fa-user-plus"></i> Registrar Participante Manualmente</h3>
             <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">Usa este formulario para registrar participantes de forma presencial o en caso de fallo de conexión del joven.</p>
@@ -695,7 +671,6 @@
             </div>
         </div>
 
-        <!-- Asistente IA para el Consejo -->
         <div class="consejo-ia-panel">
             <h3><i class="fas fa-brain"></i> Asistente de Datos del Consejo</h3>
             <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">Haz consultas rápidas sobre la base de datos general de los participantes.</p>
@@ -735,14 +710,12 @@
         </div>
     </section>
 
-    <!-- SECCIÓN 5: DASHBOARD DE USUARIO APROBADO -->
     <section id="user-approved-section" class="app-section">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; max-width:900px; margin-left:auto; margin-right:auto;">
             <h2 class="sw-font" style="font-size:1.8rem;">Mi Panel</h2>
             <button class="btn-sw" onclick="logout()">Cerrar Sesión</button>
         </div>
 
-        <!-- Temporizador -->
         <div class="countdown-container">
             <div class="countdown-title">El evento comienza en:</div>
             <div class="countdown-timer" id="countdown-timer">
@@ -754,7 +727,6 @@
         </div>
 
         <div class="user-dashboard-grid">
-            <!-- Gafete / Credencial -->
             <div class="credential-card" id="user-credential">
                 <div class="cred-header">
                     <img src="REGCEN.jpeg" alt="Logo" onerror="this.style.display='none'">
@@ -781,7 +753,6 @@
                 </div>
             </div>
 
-            <!-- Info del Evento -->
             <div class="event-info-card">
                 <h3><i class="fas fa-jedi"></i> Detalles del Evento</h3>
                 <div class="event-detail">
@@ -813,11 +784,9 @@
             </div>
         </div>
 
-        <!-- Selección de Talleres -->
         <h3 class="section-subtitle"><i class="fas fa-tools"></i> Selecciona 2 Talleres (Cupo Máx. 25 por taller)</h3>
         <div class="workshop-grid" id="workshop-grid"></div>
 
-        <!-- Formulario de Staff (Solo Coordinadores) -->
         <div id="staff-section" style="display:none;">
             <h3 class="section-subtitle"><i class="fas fa-users-cog"></i> Apoyo como Staff</h3>
             <div class="staff-form">
@@ -844,7 +813,6 @@
         </div>
     </section>
 
-    <!-- SECCIÓN 6: VALIDACIÓN DE DATOS (QR) -->
     <section id="validation-section" class="app-section" style="padding: 0; display: none;">
         <div class="validation-card" id="validation-card">
             <div class="val-header">
@@ -889,9 +857,6 @@
         </div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- SCRIPT PRINCIPAL -->
-    <!-- ========================================== -->
     <script>
         // ============================================================
         // VARIABLES GLOBALES
@@ -920,13 +885,16 @@
             "Crea sinfonías que resuenen en toda la Orden con instrumentos galácticos."
         ];
 
+        // 8 EQUIPOS (se agregaron Cazarrecompensas y Contrabandistas)
         const EQUIPOS_SW = [
             { id: 0, nombre: "Rebelión", icono: "fa-rebel", color: "#ff6b6b", glow: "rgba(255, 107, 107, 0.4)" },
             { id: 1, nombre: "Imperio", icono: "fa-galactic-empire", color: "#6ba3ff", glow: "rgba(107, 163, 255, 0.4)" },
             { id: 2, nombre: "Jedi", icono: "fa-jedi", color: "#00ff64", glow: "rgba(0, 255, 100, 0.4)" },
             { id: 3, nombre: "Sith", icono: "fa-sith", color: "#ff3333", glow: "rgba(255, 51, 51, 0.4)" },
             { id: 4, nombre: "Mandaloriano", icono: "fa-helmet-safety", color: "#fade4b", glow: "rgba(250, 222, 75, 0.4)" },
-            { id: 5, nombre: "República", icono: "fa-sun", color: "#ffaa00", glow: "rgba(255, 170, 0, 0.4)" }
+            { id: 5, nombre: "República", icono: "fa-sun", color: "#ffaa00", glow: "rgba(255, 170, 0, 0.4)" },
+            { id: 6, nombre: "Cazarrecompensas", icono: "fa-crosshairs", color: "#b967ff", glow: "rgba(185, 103, 255, 0.4)" },
+            { id: 7, nombre: "Contrabandistas", icono: "fa-rocket", color: "#00e5a0", glow: "rgba(0, 229, 160, 0.4)" }
         ];
 
         // ============================================================
@@ -1059,7 +1027,6 @@
             }
         });
 
-        // Manejo del archivo de comprobante
         function handleFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -1110,7 +1077,6 @@
             reader.readAsDataURL(file);
         }
 
-        // FONDO DE ESTRELLAS
         const canvas = document.getElementById('hyperspace');
         const ctx = canvas.getContext('2d');
         let width = canvas.width = window.innerWidth;
@@ -1177,7 +1143,6 @@
             }
         })();
 
-        // NAVEGACIÓN
         function goToLogin() {
             executeJumpSequence(() => {
                 document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
@@ -1241,7 +1206,6 @@
             return prefijo + '-' + sufijo;
         }
 
-        // REGISTRO CON COMPROBANTE
         async function submitRegistration(event) {
             event.preventDefault();
             if(!dbReady) { alert("Conectando con la base de datos, espera un momento..."); return; }
@@ -1279,7 +1243,6 @@
             }
         }
 
-        // LOGIN USUARIO
         function loginUser() {
             if(!dbReady) { alert("Conectando con la base de datos, espera un momento..."); return; }
             const code = document.getElementById('login-code').value.trim().toUpperCase();
@@ -1301,7 +1264,6 @@
             }
         }
 
-        // LOGIN ADMIN
         async function loginAdmin() {
             if(!dbReady) { alert("Conectando con la base de datos, espera un momento..."); return; }
             const pass = document.getElementById('admin-pass').value;
@@ -1319,7 +1281,6 @@
             }
         }
 
-        // REGISTRO MANUAL (ADMIN)
         async function manualRegister() {
             if(!dbReady) { alert("Conectando con la base de datos..."); return; }
 
@@ -1337,7 +1298,8 @@
 
             const nuevoCodigo = generateCode(origen);
             
-            let conteoEquipos = [0,0,0,0,0,0];
+            // Asignación equilibrada entre los 8 equipos
+            let conteoEquipos = Array(EQUIPOS_SW.length).fill(0);
             registros.forEach(r => { if(r.aprobado && r.equipoId !== null) conteoEquipos[r.equipoId]++; });
             let minCount = Math.min(...conteoEquipos);
             let equiposDisponibles = [];
@@ -1370,7 +1332,6 @@
             }
         }
 
-        // MODAL DE COMPROBANTE
         function openComprobanteModal(codigo) {
             const reg = registros.find(r => r.codigo === codigo);
             const modal = document.getElementById('comprobante-modal');
@@ -1394,7 +1355,6 @@
             document.getElementById('comprobante-modal').classList.remove('active');
         }
 
-        // ASISTENTE IA CONSEJO
         function consultarIAAdmin(tipo) {
             const out = document.getElementById('ia-admin-output');
             out.style.display = 'block';
@@ -1448,9 +1408,9 @@
                     }
 
                 } else if (tipo === 'equipos') {
-                    let conteo = [0,0,0,0,0,0];
+                    let conteo = Array(EQUIPOS_SW.length).fill(0);
                     aprobados.forEach(r => { if(r.equipoId !== null) conteo[r.equipoId]++; });
-                    html = `<strong>> BALANCE DE EQUIPOS</strong><br><br>`;
+                    html = `<strong>> BALANCE DE EQUIPOS (${EQUIPOS_SW.length} equipos)</strong><br><br>`;
                     EQUIPOS_SW.forEach((eq, i) => {
                         let status = conteo[i] === Math.min(...conteo) ? ' (Prioridad para nuevos)' : '';
                         html += `• <span style="color:${eq.color}">${eq.nombre}</span>: <b>${conteo[i]} miembros</b>${status}<br>`;
@@ -1461,7 +1421,6 @@
             }, 600);
         }
 
-        // CHAT IA USUARIO
         function toggleChat() {
             const win = document.getElementById('chat-window');
             win.style.display = win.style.display === 'flex' ? 'none' : 'flex';
@@ -1520,7 +1479,6 @@
             }, 800);
         }
 
-        // RENDERIZADO ADMIN
         function renderAdminDashboard() {
             const total = registros.length;
             const aprobados = registros.filter(r => r.aprobado).length;
@@ -1600,7 +1558,8 @@
         async function approveRegistration(codigo) {
             const index = registros.findIndex(r => r.codigo === codigo);
             if (index !== -1) {
-                let conteoEquipos = [0,0,0,0,0,0];
+                // Asignación equilibrada entre los 8 equipos
+                let conteoEquipos = Array(EQUIPOS_SW.length).fill(0);
                 registros.forEach(r => {
                     if(r.aprobado && r.equipoId !== null) conteoEquipos[r.equipoId]++;
                 });
@@ -1629,7 +1588,6 @@
             }
         }
 
-        // RENDERIZADO USUARIO
         function renderUserDashboard() {
             if (!currentUser) return;
 
@@ -1772,7 +1730,6 @@
             btn.style.display = 'none';
         }
 
-        // TEMPORIZADOR
         let countdownInterval;
         function startCountdown() {
             if (countdownInterval) clearInterval(countdownInterval);
@@ -1816,7 +1773,6 @@
             window.location.href = "https://lyriclawyer.github.io/Encuentro-ads-REGCEN/"; 
         }
 
-        // EFECTO HYPERESPACIO
         const flashOverlay = document.getElementById('flash-overlay');
 
         function executeJumpSequence(cb) {

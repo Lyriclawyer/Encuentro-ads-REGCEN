@@ -148,8 +148,12 @@
         }
         .bank-info-box .bank-option:last-child { margin-bottom: 0; }
 
-        /* Upload comprobante */
+        /* Upload comprobante corregido */
         .upload-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             background: #000;
             border: 2px dashed var(--sw-border);
             border-radius: 12px;
@@ -159,6 +163,8 @@
             transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
+            width: 100%;
+            min-height: 140px;
         }
         .upload-box:hover { border-color: var(--accent-color); background: rgba(0,243,255,0.03); }
         .upload-box.has-file { border-color: #00ff64; border-style: solid; background: rgba(0,255,100,0.05); }
@@ -608,7 +614,7 @@
                         BBVA — Cecy Zavala
                     </div>
                     <p style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
-                        <i class="fas fa-info-circle"></i> <strong>Concepto:</strong> Tu Nombre Completo + Tu Código (se genera al enviar).
+                        <i class="fas fa-info-circle"></i> <strong>Concepto:</strong> Tu Nombre Completo + Tu Estado.
                     </p>
                 </div>
 
@@ -893,7 +899,7 @@
         let registros = []; 
         let currentUser = null;
         let dbReady = false;
-        let comprobanteBase64 = null; // Guarda la imagen del comprobante actual
+        let comprobanteBase64 = null;
 
         const EVENT_DATE = new Date('2027-02-05T16:00:00').getTime();
 
@@ -1058,14 +1064,12 @@
             const file = event.target.files[0];
             if (!file) return;
 
-            // Validar que sea imagen
             if (!file.type.startsWith('image/')) {
                 alert('Por favor, selecciona una imagen (JPG, PNG, etc.).');
                 event.target.value = '';
                 return;
             }
 
-            // Validar tamaño máximo (5MB)
             if (file.size > 5 * 1024 * 1024) {
                 alert('La imagen es demasiado grande (máx. 5MB). Intenta comprimirla o tomar una foto más ligera.');
                 event.target.value = '';
@@ -1074,7 +1078,6 @@
 
             const reader = new FileReader();
             reader.onload = (e) => {
-                // Comprimir la imagen usando canvas
                 const img = new Image();
                 img.onload = () => {
                     const canvas = document.createElement('canvas');
@@ -1084,12 +1087,10 @@
                     canvas.height = img.height * scale;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    // Calidad 0.7 para reducir peso
                     const base64 = canvas.toDataURL('image/jpeg', 0.7);
                     
                     comprobanteBase64 = base64;
                     
-                    // Actualizar UI
                     const box = document.getElementById('upload-box');
                     const fileName = document.getElementById('file-name');
                     const preview = document.getElementById('upload-preview');
@@ -1192,7 +1193,6 @@
                 document.getElementById('register-section').style.display = 'block';
                 document.getElementById('register-form-container').style.display = 'block';
                 document.getElementById('jedi-success-message').style.display = 'none';
-                // Resetear comprobante
                 comprobanteBase64 = null;
                 const box = document.getElementById('upload-box');
                 const fileName = document.getElementById('file-name');
@@ -1337,7 +1337,6 @@
 
             const nuevoCodigo = generateCode(origen);
             
-            // Asignar equipo al azar entre los menos poblados
             let conteoEquipos = [0,0,0,0,0,0];
             registros.forEach(r => { if(r.aprobado && r.equipoId !== null) conteoEquipos[r.equipoId]++; });
             let minCount = Math.min(...conteoEquipos);
@@ -1356,7 +1355,6 @@
                 await window.firebaseSetDoc(window.firebaseDoc(window.db, "registros", nuevoCodigo), nuevoRegistro);
                 registros.push(nuevoRegistro);
                 
-                // Limpiar formulario
                 document.getElementById('manual-nombre').value = '';
                 document.getElementById('manual-edad').value = '';
                 document.getElementById('manual-telefono').value = '';

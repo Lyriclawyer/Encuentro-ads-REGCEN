@@ -885,16 +885,24 @@
             "Crea sinfonías que resuenen en toda la Orden con instrumentos galácticos."
         ];
 
-        // 8 EQUIPOS (se agregaron Cazarrecompensas y Contrabandistas)
+        // 16 EQUIPOS de Star Wars (facciones, personajes, grupos y criaturas icónicas)
         const EQUIPOS_SW = [
-            { id: 0, nombre: "Rebelión", icono: "fa-rebel", color: "#ff6b6b", glow: "rgba(255, 107, 107, 0.4)" },
-            { id: 1, nombre: "Imperio", icono: "fa-galactic-empire", color: "#6ba3ff", glow: "rgba(107, 163, 255, 0.4)" },
-            { id: 2, nombre: "Jedi", icono: "fa-jedi", color: "#00ff64", glow: "rgba(0, 255, 100, 0.4)" },
-            { id: 3, nombre: "Sith", icono: "fa-sith", color: "#ff3333", glow: "rgba(255, 51, 51, 0.4)" },
-            { id: 4, nombre: "Mandaloriano", icono: "fa-helmet-safety", color: "#fade4b", glow: "rgba(250, 222, 75, 0.4)" },
-            { id: 5, nombre: "República", icono: "fa-sun", color: "#ffaa00", glow: "rgba(255, 170, 0, 0.4)" },
-            { id: 6, nombre: "Cazarrecompensas", icono: "fa-crosshairs", color: "#b967ff", glow: "rgba(185, 103, 255, 0.4)" },
-            { id: 7, nombre: "Contrabandistas", icono: "fa-rocket", color: "#00e5a0", glow: "rgba(0, 229, 160, 0.4)" }
+            { id: 0,  nombre: "Rebelión",        icono: "fa-rebel",              color: "#ff6b6b", glow: "rgba(255, 107, 107, 0.4)" },
+            { id: 1,  nombre: "Imperio",         icono: "fa-galactic-empire",    color: "#6ba3ff", glow: "rgba(107, 163, 255, 0.4)" },
+            { id: 2,  nombre: "Jedi",            icono: "fa-jedi",               color: "#00ff64", glow: "rgba(0, 255, 100, 0.4)" },
+            { id: 3,  nombre: "Sith",            icono: "fa-sith",               color: "#ff3333", glow: "rgba(255, 51, 51, 0.4)" },
+            { id: 4,  nombre: "Mandaloriano",    icono: "fa-helmet-safety",      color: "#fade4b", glow: "rgba(250, 222, 75, 0.4)" },
+            { id: 5,  nombre: "República",       icono: "fa-sun",                color: "#ffaa00", glow: "rgba(255, 170, 0, 0.4)" },
+            { id: 6,  nombre: "Cazarrecompensas",icono: "fa-crosshairs",         color: "#b967ff", glow: "rgba(185, 103, 255, 0.4)" },
+            { id: 7,  nombre: "Contrabandistas", icono: "fa-rocket",             color: "#00e5a0", glow: "rgba(0, 229, 160, 0.4)" },
+            { id: 8,  nombre: "Contramaestre",   icono: "fa-ship",               color: "#c0c0c0", glow: "rgba(192, 192, 192, 0.4)" },
+            { id: 9,  nombre: "Ewoks",           icono: "fa-tree",               color: "#8bc34a", glow: "rgba(139, 195, 74, 0.4)" },
+            { id: 10, nombre: "Wookies",         icono: "fa-paw",                color: "#8d6e63", glow: "rgba(141, 110, 99, 0.4)" },
+            { id: 11, nombre: "Droides",         icono: "fa-robot",              color: "#00d4ff", glow: "rgba(0, 212, 255, 0.4)" },
+            { id: 12, nombre: "Clones",          icono: "fa-user-shield",        color: "#ffffff", glow: "rgba(255, 255, 255, 0.4)" },
+            { id: 13, nombre: "Cazas Estelares", icono: "fa-fighter-jet",        color: "#ff8c00", glow: "rgba(255, 140, 0, 0.4)" },
+            { id: 14, nombre: "Guardia Real",    icono: "fa-shield-halved",      color: "#e53935", glow: "rgba(229, 57, 53, 0.4)" },
+            { id: 15, nombre: "Orden 66",        icono: "fa-skull",              color: "#9c27b0", glow: "rgba(156, 39, 176, 0.4)" }
         ];
 
         // ============================================================
@@ -1298,9 +1306,9 @@
 
             const nuevoCodigo = generateCode(origen);
             
-            // Asignación equilibrada entre los 8 equipos
+            // Asignación equilibrada entre los 16 equipos
             let conteoEquipos = Array(EQUIPOS_SW.length).fill(0);
-            registros.forEach(r => { if(r.aprobado && r.equipoId !== null) conteoEquipos[r.equipoId]++; });
+            registros.forEach(r => { if(r.aprobado && r.equipoId !== null && r.equipoId < EQUIPOS_SW.length) conteoEquipos[r.equipoId]++; });
             let minCount = Math.min(...conteoEquipos);
             let equiposDisponibles = [];
             conteoEquipos.forEach((count, eqId) => { if(count === minCount) equiposDisponibles.push(eqId); });
@@ -1409,7 +1417,7 @@
 
                 } else if (tipo === 'equipos') {
                     let conteo = Array(EQUIPOS_SW.length).fill(0);
-                    aprobados.forEach(r => { if(r.equipoId !== null) conteo[r.equipoId]++; });
+                    aprobados.forEach(r => { if(r.equipoId !== null && r.equipoId < EQUIPOS_SW.length) conteo[r.equipoId]++; });
                     html = `<strong>> BALANCE DE EQUIPOS (${EQUIPOS_SW.length} equipos)</strong><br><br>`;
                     EQUIPOS_SW.forEach((eq, i) => {
                         let status = conteo[i] === Math.min(...conteo) ? ' (Prioridad para nuevos)' : '';
@@ -1558,10 +1566,10 @@
         async function approveRegistration(codigo) {
             const index = registros.findIndex(r => r.codigo === codigo);
             if (index !== -1) {
-                // Asignación equilibrada entre los 8 equipos
+                // Asignación equilibrada entre los 16 equipos
                 let conteoEquipos = Array(EQUIPOS_SW.length).fill(0);
                 registros.forEach(r => {
-                    if(r.aprobado && r.equipoId !== null) conteoEquipos[r.equipoId]++;
+                    if(r.aprobado && r.equipoId !== null && r.equipoId < EQUIPOS_SW.length) conteoEquipos[r.equipoId]++;
                 });
                 
                 let minCount = Math.min(...conteoEquipos);

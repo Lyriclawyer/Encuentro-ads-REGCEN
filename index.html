@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Michroma&family=Pathway+Gothic+One&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <!-- FIREBASE SDK (misma configuración y misma colección) -->
 <script type="module">
@@ -45,11 +46,11 @@
     --team-color: var(--accent);
     --team-glow: var(--glow);
     --void: #04060d;
-    --hull: rgba(13, 18, 32, .88);
+    --hull: rgba(11, 16, 29, .84);
     --hull-2: #0a0e1a;
-    --line: rgba(150, 180, 220, .18);
+    --line: rgba(150, 180, 220, .2);
     --text: #eef3fb;
-    --muted: #9dabc2;
+    --muted: #a5b3ca;
     --gold: #ffd94a;
     --ok: #43e88b;
     --warn: #ffc53d;
@@ -59,7 +60,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
-body { background: var(--void); color: var(--text); font-family: var(--body); font-size: 1rem; line-height: 1.5; overflow: hidden; }
+body { background: radial-gradient(60% 60% at 80% 15%, #1a1a42, transparent), var(--void); color: var(--text); font-family: var(--body); line-height: 1.5; overflow: hidden; }
 button, input, select { font-family: inherit; font-size: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
@@ -69,37 +70,51 @@ button { cursor: pointer; }
 ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 
-/* ---------- ESCENARIO ---------- */
 #hyperspace { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
 #flash-overlay { position: fixed; inset: 0; background: #eaf7ff; opacity: 0; z-index: 9999; pointer-events: none; transition: opacity .15s; }
-.escena { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-    background: radial-gradient(60% 50% at 85% 15%, rgba(66, 58, 160, .28), transparent 70%), radial-gradient(50% 45% at 8% 80%, rgba(20, 95, 130, .25), transparent 70%); }
-.planeta { position: absolute; border-radius: 50%; transition: transform .4s ease-out; }
-.planeta.grande { width: 280px; height: 280px; right: -60px; top: 6%;
-    background: repeating-linear-gradient(172deg, rgba(255,255,255,.07) 0 9px, transparent 9px 24px, rgba(0,0,0,.14) 24px 34px), radial-gradient(circle at 28% 30%, #e6b27c, #96583c 48%, #2a1420 78%);
-    box-shadow: inset -40px -30px 70px rgba(0,0,0,.85), 0 0 60px rgba(230,160,110,.16); }
-.planeta.grande::after { content: ''; position: absolute; inset: 34% -42%; border: 9px solid rgba(235, 200, 160, .34); border-radius: 50%; transform: rotate(-17deg); clip-path: polygon(0 45%, 100% 45%, 100% 100%, 0 100%); }
-.planeta.chico { width: 74px; height: 74px; left: 9%; top: 19%; background: radial-gradient(circle at 30% 30%, #b8e4f0, #3e7590 50%, #0a1c2b 82%); box-shadow: inset -12px -9px 22px rgba(0,0,0,.8); }
+.sin3d .ventana, .sin3d .solo3d { display: none !important; }
+
+/* ---------- COMPUERTAS ---------- */
+#compuertas { position: fixed; inset: 0; z-index: 5000; overflow: hidden; display: grid; place-items: center; }
+.hoja { position: absolute; top: 0; bottom: 0; width: 50.2%; transition: transform 1.5s cubic-bezier(.75,0,.25,1) .35s;
+    background:
+        repeating-linear-gradient(0deg, transparent 0 118px, rgba(0,0,0,.65) 118px 121px, rgba(255,255,255,.09) 121px 122px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px),
+        linear-gradient(100deg, #1a2130, #303b4d 45%, #161c29); }
+.hoja.izq { left: 0; border-right: 5px solid #0a0d14; box-shadow: inset -34px 0 50px rgba(0,0,0,.6); }
+.hoja.der { right: 0; border-left: 5px solid #0a0d14; box-shadow: inset 34px 0 50px rgba(0,0,0,.6); transform: scaleX(1); }
+.hoja::after { content: ''; position: absolute; top: 0; bottom: 0; width: 26px; background: repeating-linear-gradient(135deg, #d6aa2f 0 16px, #14161c 16px 32px); opacity: .75; }
+.hoja.izq::after { right: 0; } .hoja.der::after { left: 0; }
+#compuertas.abierta .izq { transform: translateX(-102%); }
+#compuertas.abierta .der { transform: translateX(102%); }
+.cerradura { position: relative; z-index: 2; width: min(440px, 90vw); padding: 40px 26px; text-align: center; background: radial-gradient(circle at 50% 0, #26334a, #0a0e18 75%); border: 2px solid #55647c; box-shadow: 0 0 0 8px #0d111a, 0 0 70px #000; clip-path: polygon(28px 0, calc(100% - 28px) 0, 100% 28px, 100% calc(100% - 28px), calc(100% - 28px) 100%, 28px 100%, 0 calc(100% - 28px), 0 28px); transition: transform .4s, opacity .4s; }
+#compuertas.abierta .cerradura { transform: scale(.75); opacity: 0; }
+.cerradura img { width: 96px; border-radius: 10px; margin-bottom: 18px; box-shadow: 0 0 34px var(--glow); }
+.cerradura h2 { color: var(--gold); margin-bottom: 8px; }
+.cerradura .pila { margin-top: 24px; }
 
 /* ---------- PIEZAS ---------- */
-.panel { position: relative; background: var(--hull); border: 1px solid var(--line); border-radius: 4px; padding: 22px; backdrop-filter: blur(6px); }
-.panel::before, .panel::after { content: ''; position: absolute; width: 22px; height: 22px; pointer-events: none; border: 2px solid var(--accent); }
+.panel { position: relative; background: linear-gradient(150deg, rgba(28,39,64,.86), var(--hull) 45%); border: 1px solid var(--line); border-radius: 4px; padding: 22px; box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08); }
+.panel::before, .panel::after { content: ''; position: absolute; width: 22px; height: 22px; pointer-events: none; border: 2px solid var(--accent); filter: drop-shadow(0 0 5px var(--accent)); transition: width .4s, height .4s; }
+.panel:hover::before, .panel:hover::after { width: 60px; height: 40px; }
 .panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
 .panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
 h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.35; }
 h2 { font-size: 1.35rem; }
 h3 { font-size: .95rem; color: var(--accent); margin-bottom: 14px; }
 h3 i { margin-right: 8px; }
-.nota { color: var(--muted); font-size: .9rem; }
+.nota { color: var(--muted); font-size: .92rem; }
 
-.btn-sw { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 12px 26px; border: 0; background: var(--gold); color: #14100a; font-weight: 700; clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); transition: transform .2s, background .2s, filter .2s; }
-.btn-sw:hover { background: #fff; transform: translateY(-2px); }
+.btn-sw { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 12px 26px; border: 0; background: linear-gradient(180deg, #ffe98f, var(--gold) 45%, #e8a92a); color: #14100a; font-weight: 700; text-decoration: none; clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); transition: transform .2s, filter .2s; }
+.btn-sw::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.65), transparent); transform: skewX(-20deg); }
+.btn-sw:hover::after { left: 130%; transition: left .6s; }
+.btn-sw:hover { transform: translateY(-2px); filter: brightness(1.12); }
 .btn-sw:active { transform: scale(.97); }
-.btn-sw:disabled { background: #3a4152; color: #8a93a5; cursor: not-allowed; transform: none; }
-.btn-sw:focus-visible { outline: none; background: #fff; box-shadow: inset 0 0 0 3px var(--accent); }
-.btn-sw.alt { background: rgba(150,180,220,.16); color: var(--text); }
-.btn-sw.alt:hover { background: var(--accent); color: #04060d; }
-.btn-sw.mini { min-height: 36px; padding: 6px 14px; font-size: .85rem; }
+.btn-sw:disabled { background: #3a4152; color: #97a1b4; cursor: not-allowed; transform: none; filter: none; }
+.btn-sw:focus-visible { outline: none; box-shadow: inset 0 0 0 3px #fff; }
+.btn-sw.alt { background: linear-gradient(180deg, rgba(150,180,220,.3), rgba(90,115,155,.24)); color: var(--text); }
+.btn-sw.alt:disabled { background: #2a3040; color: #97a1b4; }
+.btn-sw.mini { min-height: 38px; padding: 6px 14px; font-size: .88rem; }
 .ancho { width: 100%; }
 
 .flotante { position: fixed; z-index: 1000; width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--accent); background: rgba(4,6,13,.85); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 0 16px var(--glow); transition: transform .25s, background .25s, color .25s; }
@@ -107,8 +122,15 @@ h3 i { margin-right: 8px; }
 .home-fab { top: 16px; left: 16px; overflow: hidden; }
 .home-fab img { width: 100%; height: 100%; object-fit: cover; position: absolute; transition: opacity .25s; }
 .home-fab:hover img { opacity: 0; }
-.sound-fab { top: 16px; right: 16px; }
 .chat-fab { bottom: 24px; right: 16px; display: none; }
+.musica { position: fixed; top: 16px; right: 16px; z-index: 1000; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 16px 0 5px; border: 2px solid var(--accent); border-radius: 30px; background: rgba(4,6,13,.85); box-shadow: 0 0 16px var(--glow); }
+.musica button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--accent); color: #04060d; }
+.musica input { width: 80px; accent-color: var(--accent); }
+.ondas { display: flex; align-items: center; gap: 3px; height: 22px; }
+.ondas i { width: 3px; height: 4px; background: var(--accent); border-radius: 2px; }
+.musica.sonando .ondas i { animation: onda .8s infinite alternate ease-in-out; }
+.ondas i:nth-child(2) { animation-delay: -.5s !important; } .ondas i:nth-child(3) { animation-delay: -.2s !important; } .ondas i:nth-child(4) { animation-delay: -.7s !important; }
+@keyframes onda { to { height: 21px; } }
 
 /* ---------- SABLE ---------- */
 .saber-dock { position: fixed; left: 18px; bottom: 20px; z-index: 900; display: flex; align-items: flex-end; gap: 12px; }
@@ -118,37 +140,54 @@ h3 i { margin-right: 8px; }
 .saber-puno { width: 13px; height: 42px; border-radius: 2px 2px 4px 4px; background: repeating-linear-gradient(180deg, transparent 0 4px, rgba(0,0,0,.6) 4px 6px), linear-gradient(90deg, #555e6d, #dfe6ef 45%, #59616e); box-shadow: 0 0 8px var(--glow); }
 .saber-colores { display: none; gap: 8px; padding: 8px; background: var(--hull-2); border: 1px solid var(--line); border-radius: 30px; }
 .saber-dock.on .saber-colores { display: flex; }
-.saber-colores button { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; }
+.saber-colores button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; }
 .saber-colores button[aria-pressed="true"] { border-color: #fff; }
 @keyframes zumbido { from { filter: brightness(1); } to { filter: brightness(1.2); } }
 
 /* ---------- PORTADA ---------- */
-#hero-section { position: relative; z-index: 5; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; text-align: center; padding: 84px 20px 200px; }
-.dunas { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 34vh; z-index: -1; pointer-events: none; }
-.hero-logo { height: 78px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 0 30px var(--glow); }
-.hero-title { font-family: var(--display); font-weight: 400; font-size: clamp(1.75rem, 6.2vw, 4.3rem); line-height: 1.12; color: var(--gold); text-shadow: 0 0 40px rgba(255, 217, 74, .28); }
-.hero-title span { display: block; color: transparent; -webkit-text-stroke: 1.5px var(--gold); }
-.hero-slogan { margin: 16px 0 24px; font-size: 1.15rem; font-style: italic; max-width: 34em; }
-.hero-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
-.hero-datos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; margin-top: 24px; color: #dce5f3; }
+#hero-section { position: relative; z-index: 5; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 84px 0 0; }
+#hero-section > * { flex: none; }
+.hero-title { font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 5.4vw, 3.9rem); line-height: 1.14; padding: 0 16px; color: transparent; background: linear-gradient(100deg, #ffd94a 35%, #fffbe5 50%, #ffb52e 65%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 4px 22px rgba(255,190,60,.38)); animation: brillo 7s linear infinite; }
+.hero-title span { display: block; letter-spacing: .12em; }
+@keyframes brillo { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+.hero-slogan { margin: 10px 16px 18px; font-size: 1.15rem; font-style: italic; text-shadow: 0 2px 8px #000; }
+.hero-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 20px 16px 0; }
+.hero-datos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; padding: 16px; text-shadow: 0 2px 6px #000; }
 .hero-datos i { color: var(--gold); margin-right: 7px; }
+#v-hero { flex: 1 0 330px; width: 100%; cursor: pointer; }
 
 .countdown-timer { display: flex; justify-content: center; gap: 10px; }
-.time-box { min-width: 70px; padding: 9px 8px; background: rgba(4,6,13,.75); border: 1px solid var(--line); border-bottom: 3px solid var(--accent); text-align: center; }
-.time-box b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.time-box { min-width: 72px; padding: 9px 8px; background: linear-gradient(180deg, rgba(38,54,86,.85), rgba(4,6,13,.85) 50%); border: 1px solid var(--line); border-bottom: 3px solid var(--accent); text-align: center; box-shadow: 0 8px 22px -8px var(--accent); }
+.time-box b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.4rem; }
 .time-box small { color: var(--muted); }
 
 /* ---------- PRÓLOGO ---------- */
-#crawl { position: fixed; inset: 0; z-index: 3000; background: #000; display: none; overflow: hidden; perspective: 380px; }
+#crawl { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.82); display: none; overflow: hidden; perspective: 380px; }
 #crawl.activo { display: block; }
-#crawl::after { content: ''; position: absolute; inset: 0 0 55%; background: linear-gradient(#000 30%, transparent); pointer-events: none; }
-.crawl-plano { position: absolute; inset: 0; transform-origin: 50% 100%; transform: rotateX(24deg); }
+.crawl-plano { position: absolute; inset: 0; transform-origin: 50% 100%; transform: rotateX(24deg); -webkit-mask-image: linear-gradient(transparent 5%, #000 55%); mask-image: linear-gradient(transparent 5%, #000 55%); }
 .crawl-texto { position: absolute; top: 100%; left: 50%; width: min(620px, 82vw); margin-left: calc(min(620px, 82vw) / -2); color: var(--gold); font-family: 'Pathway Gothic One', sans-serif; font-size: clamp(1.7rem, 5vw, 2.7rem); line-height: 1.35; text-align: justify; }
 #crawl.activo .crawl-texto { animation: subir 48s linear forwards; }
 .crawl-texto h2 { text-align: center; font-size: 1.3em; margin-bottom: 1em; font-family: inherit; }
 .crawl-texto p { margin-bottom: 1em; }
 .crawl-cerrar { position: absolute; bottom: 26px; right: 22px; z-index: 2; }
 @keyframes subir { to { transform: translateY(-330vh); } }
+
+/* ---------- TRIPULACIÓN ---------- */
+.crew { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; align-items: center; max-width: 1180px; margin: 0 auto; min-height: calc(100vh - 200px); }
+#v-crew { height: min(72vh, 660px); cursor: grab; touch-action: pan-y; }
+#v-crew:active { cursor: grabbing; }
+.crew-nombre { font-family: var(--display); font-size: clamp(1.5rem, 4vw, 2.5rem); color: var(--gold); line-height: 1.2; }
+.crew-virtud { display: inline-block; margin: 12px 0; padding: 3px 14px; border: 1px solid var(--accent); color: var(--accent); }
+.crew-ficha.cambio > * { animation: aparecer .5s backwards; }
+.crew-ficha.cambio > :nth-child(2) { animation-delay: .08s; } .crew-ficha.cambio > :nth-child(3) { animation-delay: .16s; } .crew-ficha.cambio > :nth-child(4) { animation-delay: .24s; }
+.crew-puntos { display: flex; gap: 8px; margin: 20px 0; }
+.crew-puntos button { flex: 1; min-height: 40px; background: none; border: 0; border-top: 3px solid var(--line); color: var(--muted); font-size: .85rem; }
+.crew-puntos button[aria-pressed="true"] { border-color: var(--gold); color: var(--text); }
+.puente { display: grid; grid-template-columns: 230px 1fr; align-items: center; gap: 20px; margin-bottom: 20px; border: 1px solid var(--line); border-bottom: 3px solid var(--accent); background: linear-gradient(90deg, transparent 220px, rgba(11,16,29,.85) 280px); }
+#v-comp { height: 220px; cursor: pointer; }
+.puente-texto { padding: 18px 18px 18px 0; }
+.puente-texto p { font-size: 1.12rem; margin: 4px 0 12px; }
+.sin3d .puente { display: block; padding: 0 18px; }
 
 /* ---------- SECCIONES Y FORMULARIOS ---------- */
 .app-section { display: none; position: relative; z-index: 10; height: 100vh; overflow-y: auto; padding: 92px 20px 190px; }
@@ -162,26 +201,24 @@ h3 i { margin-right: 8px; }
 .form-group { margin-bottom: 18px; }
 .form-label { display: block; margin-bottom: 6px; font-weight: 600; }
 .form-label i { color: var(--accent); width: 22px; }
-.form-input { width: 100%; min-height: 46px; padding: 10px 14px; background: #05080f; color: var(--text); border: 1px solid var(--line); border-radius: 3px; transition: border-color .2s, box-shadow .2s; }
-.form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
-.form-input::placeholder { color: #71809a; }
+.form-input { width: 100%; min-height: 46px; padding: 10px 14px; background: rgba(3,5,11,.9); color: var(--text); border: 1px solid var(--line); border-radius: 3px; transition: border-color .2s, box-shadow .2s; }
+.form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow), inset 0 0 18px var(--glow); }
+.form-input::placeholder { color: #7f8da6; }
 select.form-input option { background: #0a0e1a; }
-
 .progreso { margin-bottom: 24px; }
 .progreso-guia { height: 14px; display: flex; align-items: center; }
 .progreso-guia i { flex: none; width: 36px; height: 12px; border-radius: 3px; background: repeating-linear-gradient(90deg, transparent 0 4px, rgba(0,0,0,.6) 4px 6px), linear-gradient(#dfe6ef, #59616e); }
-.progreso-hoja { height: 6px; width: 30%; border-radius: 0 6px 6px 0; background: #fff; box-shadow: 0 0 6px var(--accent), 0 0 16px var(--accent); transition: width .5s cubic-bezier(.2,.9,.3,1); }
+.progreso-hoja { height: 6px; width: 28%; border-radius: 0 6px 6px 0; background: #fff; box-shadow: 0 0 6px var(--accent), 0 0 16px var(--accent); transition: width .5s cubic-bezier(.2,.9,.3,1); }
 .progreso-pasos { display: flex; justify-content: space-between; margin-top: 8px; font-size: .88rem; color: var(--muted); }
 .progreso-pasos .activo { color: var(--text); font-weight: 700; }
 .paso { display: none; }
 .paso.activo { display: block; animation: aparecer .35s; }
 .paso-botones { display: flex; gap: 10px; }
 .paso-botones .btn-sw { flex: 1; }
-
-.banco { border-left: 3px solid var(--gold); background: rgba(255,217,74,.06); padding: 14px; margin-bottom: 12px; }
+.banco { border-left: 3px solid var(--gold); background: rgba(255,217,74,.07); padding: 14px; margin-bottom: 12px; }
 .banco-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .banco-fila strong { font-size: 1.05rem; user-select: all; }
-.upload-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px; text-align: center; border: 2px dashed var(--line); background: #05080f; cursor: pointer; transition: border-color .2s; }
+.upload-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px; text-align: center; border: 2px dashed var(--line); background: rgba(3,5,11,.9); cursor: pointer; transition: border-color .2s; }
 .upload-box:hover, .upload-box:focus-within { border-color: var(--accent); }
 .upload-box.has-file { border: 2px solid var(--ok); }
 .upload-box > i { font-size: 2rem; color: var(--accent); }
@@ -191,35 +228,35 @@ select.form-input option { background: #0a0e1a; }
 .codigo-grande { display: inline-block; margin: 16px 0; padding: 12px 20px; font-family: var(--display); font-size: 1.35rem; color: var(--gold); border: 1px dashed var(--gold); user-select: all; }
 
 /* ---------- PESTAÑAS ---------- */
-.tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 20px; border-bottom: 1px solid var(--line); }
-.tabs button { flex: none; min-height: 46px; padding: 10px 16px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 0 20px; border-bottom: 1px solid var(--line); background: rgba(4,6,13,.6); }
+.tabs button { flex: none; min-height: 48px; padding: 10px 16px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; transition: background .25s, color .25s; }
 .tabs button i { margin-right: 7px; }
 .tabs button:hover { color: var(--text); }
-.tabs button[aria-selected="true"] { color: var(--text); border-color: var(--accent); box-shadow: 0 10px 14px -12px var(--accent); }
+.tabs button[aria-selected="true"] { color: var(--text); border-color: var(--accent); background: linear-gradient(0deg, var(--glow), transparent); }
 .tabs button:focus-visible { outline-offset: -3px; }
 .vista { display: none; }
 .vista.activa { display: block; animation: aparecer .4s; }
-@keyframes aparecer { from { opacity: 0; transform: translateY(12px); } }
+@keyframes aparecer { from { opacity: 0; transform: translateY(14px); } }
 
 /* ---------- CREDENCIAL ---------- */
 .rejilla-2 { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 22px; align-items: start; }
 .escena-3d { perspective: 1000px; }
-.credencial { position: relative; overflow: hidden; text-align: center; border: 2px solid var(--team-color); border-radius: 14px; background: linear-gradient(160deg, #182036, #070a13 70%); box-shadow: 0 0 34px var(--team-glow); transition: transform .15s ease-out; }
-.credencial::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 4px); }
+.credencial { --mx: 50%; --my: 0%; position: relative; overflow: hidden; text-align: center; border: 2px solid var(--team-color); border-radius: 14px; background: linear-gradient(160deg, #1d2742, #070a13 70%); box-shadow: 0 0 34px var(--team-glow), 0 30px 50px rgba(0,0,0,.5); transition: transform .15s ease-out; transform-style: preserve-3d; }
+.credencial::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.2), transparent 42%), repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 4px); }
 .cred-top { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; background: rgba(0,0,0,.45); border-bottom: 2px solid var(--team-color); font-family: var(--display); }
 .cred-top img { height: 32px; border-radius: 4px; }
 .cred-cuerpo { padding: 20px; display: flex; flex-direction: column; align-items: center; }
 .holo { position: relative; width: 124px; height: 124px; display: grid; place-items: center; }
-.holo::before, .holo::after { content: ''; position: absolute; border-radius: 50%; border: 2px dashed var(--team-color); opacity: .5; animation: girar 16s linear infinite; }
+.holo::before, .holo::after { content: ''; position: absolute; border-radius: 50%; border: 2px dashed var(--team-color); opacity: .6; animation: orbita 9s linear infinite; }
 .holo::before { inset: 0; }
-.holo::after { inset: 13px; opacity: .28; animation-direction: reverse; }
-.holo i { font-size: 3.5rem; color: var(--team-color); filter: drop-shadow(0 0 14px var(--team-color)); }
-@keyframes girar { to { transform: rotate(360deg); } }
+.holo::after { inset: 8px; opacity: .35; animation-direction: reverse; animation-duration: 6s; }
+.holo i { font-size: 3.5rem; color: var(--team-color); filter: drop-shadow(0 0 14px var(--team-color)); animation: flotar 3s infinite alternate ease-in-out; }
+@keyframes orbita { from { transform: rotateX(62deg) rotateZ(0); } to { transform: rotateX(62deg) rotateZ(360deg); } }
+@keyframes flotar { from { transform: translateY(5px); } to { transform: translateY(-7px); } }
 .equipo-nombre { font-family: var(--display); color: var(--team-color); margin: 12px 0 2px; font-size: 1.05rem; }
 .qr-caja { background: #fff; padding: 10px; margin: 14px 0; border: 0; border-radius: 6px; min-width: 40px; min-height: 40px; color: #111; }
 .cred-nombre { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
 .cred-codigo { margin-top: 10px; padding: 4px 14px; background: var(--team-color); color: #05070d; font-weight: 700; border-radius: 4px; user-select: all; }
-
 .dato { display: flex; gap: 14px; margin-bottom: 14px; }
 .dato > i { color: var(--gold); width: 22px; text-align: center; margin-top: 5px; }
 .dato strong { display: block; color: var(--muted); font-size: .9rem; font-weight: 500; }
@@ -227,48 +264,47 @@ select.form-input option { background: #0a0e1a; }
 .holocron { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; font-size: 1.1rem; }
 .holocron small { display: block; margin-top: 6px; color: var(--gold); }
 .separa { margin-top: 20px; }
-
 .misiones { list-style: none; margin-top: 12px; }
 .misiones li { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
 .misiones li:last-child { border: 0; }
 .misiones li.hecha { color: var(--text); }
-.misiones li.hecha i { color: var(--ok); }
+.misiones li.hecha i { color: var(--ok); filter: drop-shadow(0 0 6px var(--ok)); }
 .rango { font-family: var(--display); color: var(--gold); }
 
 /* ---------- TALLERES Y STAFF ---------- */
-.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-.taller { display: flex; flex-direction: column; background: var(--hull); border: 1px solid var(--line); border-radius: 4px; padding: 18px; transition: transform .25s, border-color .25s; }
-.taller:hover { transform: translateY(-4px); border-color: var(--accent); }
-.taller.elegido { border-color: var(--gold); box-shadow: 0 0 22px rgba(255,217,74,.18); }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; perspective: 1200px; }
+.taller, .staff-option { position: relative; overflow: hidden; background: linear-gradient(150deg, rgba(32,45,74,.88), var(--hull) 55%); border: 1px solid var(--line); border-radius: 4px; padding: 18px; color: var(--text); text-align: left; transition: transform .35s, border-color .3s, box-shadow .3s; }
+.taller { display: flex; flex-direction: column; }
+.taller:hover, .staff-option:hover { transform: translateY(-6px) rotateX(5deg); border-color: var(--accent); box-shadow: 0 22px 34px -14px var(--glow); }
+.taller::before { content: ''; position: absolute; right: -40px; top: -40px; width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, var(--glow), transparent 68%); }
+.taller.elegido, .staff-option.selected { border-color: var(--gold); box-shadow: 0 0 22px rgba(255,217,74,.22); }
 .taller.lleno { opacity: .55; }
-.taller > i { font-size: 1.8rem; color: var(--accent); margin-bottom: 10px; }
+.taller > i, .staff-option i { font-size: 1.9rem; color: var(--accent); margin-bottom: 10px; filter: drop-shadow(0 0 9px var(--accent)); transition: transform .4s; }
+.taller:hover > i, .staff-option:hover i { transform: scale(1.18) rotate(-6deg); }
 .taller.elegido > i { color: var(--gold); }
 .taller h4 { font-size: 1.15rem; }
-.taller p { flex: 1; color: var(--muted); font-size: .92rem; margin: 4px 0 14px; }
+.taller p { flex: 1; color: var(--muted); font-size: .94rem; margin: 4px 0 14px; }
+.staff-option b { display: block; font-size: 1.1rem; margin: 4px 0; }
 .medidor { height: 5px; background: #1d2436; border-radius: 3px; overflow: hidden; margin: 5px 0 14px; }
 .medidor span { display: block; height: 100%; background: var(--accent); box-shadow: 0 0 8px var(--accent); transition: width .6s; }
-.staff-option { text-align: left; color: var(--text); background: var(--hull); border: 1px solid var(--line); border-radius: 4px; padding: 18px; transition: border-color .2s, transform .2s; }
-.staff-option:hover { border-color: var(--accent); transform: translateY(-3px); }
-.staff-option.selected { border-color: var(--gold); background: rgba(255,217,74,.08); }
-.staff-option i { font-size: 1.7rem; color: var(--accent); }
-.staff-option b { display: block; font-size: 1.1rem; margin: 8px 0 4px; }
 
 /* ---------- ENTRENAMIENTO Y EQUIPAJE ---------- */
 .marcador { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 14px 0; font-size: 1.05rem; }
 .marcador b { font-family: var(--display); font-weight: 400; color: var(--gold); }
-.arena { position: relative; height: 340px; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(circle at center, rgba(79,200,255,.1), transparent 65%), repeating-linear-gradient(0deg, rgba(150,180,220,.06) 0 1px, transparent 1px 34px), repeating-linear-gradient(90deg, rgba(150,180,220,.06) 0 1px, transparent 1px 34px), #05080f; touch-action: manipulation; }
+.arena { position: relative; height: 360px; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(circle at center, var(--glow), transparent 60%), repeating-linear-gradient(0deg, rgba(150,180,220,.07) 0 1px, transparent 1px 34px), repeating-linear-gradient(90deg, rgba(150,180,220,.07) 0 1px, transparent 1px 34px), #05080f; touch-action: manipulation; }
 .arena-inicio { position: absolute; inset: 0; display: grid; place-items: center; }
-.blanco { position: absolute; width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--bad); background: radial-gradient(circle, rgba(255,92,92,.6), rgba(255,92,92,.08) 70%); color: #fff; font-size: 1.2rem; box-shadow: 0 0 18px rgba(255,92,92,.6); animation: blanco .25s; }
-@keyframes blanco { from { transform: scale(0); } }
-.corte { position: absolute; width: 90px; height: 4px; border-radius: 4px; background: #fff; box-shadow: 0 0 12px 3px var(--accent); pointer-events: none; animation: corte .3s forwards; }
-@keyframes corte { from { opacity: 1; transform: rotate(-40deg) scaleX(.2); } to { opacity: 0; transform: rotate(-40deg) scaleX(1.5); } }
+.blanco { position: absolute; width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--bad); background: radial-gradient(circle, #fff, rgba(255,92,92,.75) 25%, rgba(255,92,92,.08) 70%); color: #5a0d0d; font-size: 1.2rem; box-shadow: 0 0 22px rgba(255,92,92,.7); animation: blanco .3s; }
+@keyframes blanco { from { transform: scale(0) rotate(120deg); } }
+.corte { position: absolute; width: 100px; height: 4px; border-radius: 4px; background: #fff; box-shadow: 0 0 12px 3px var(--accent); pointer-events: none; animation: corte .3s forwards; }
+@keyframes corte { from { opacity: 1; transform: rotate(-40deg) scaleX(.2); } to { opacity: 0; transform: rotate(-40deg) scaleX(1.6); } }
 .equipaje label { display: flex; align-items: center; gap: 14px; min-height: 48px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .equipaje input { width: 21px; height: 21px; accent-color: var(--accent); }
 .equipaje input:checked + span { text-decoration: line-through; color: var(--muted); }
 
 /* ---------- CONSEJO ---------- */
 .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 22px; }
-.stat-card { background: var(--hull); border: 1px solid var(--line); border-left: 3px solid var(--c, var(--accent)); padding: 14px 16px; }
+.stat-card { background: linear-gradient(140deg, rgba(34,48,78,.88), var(--hull)); border: 1px solid var(--line); border-left: 3px solid var(--c, var(--accent)); padding: 14px 16px; transition: transform .25s; }
+.stat-card:hover { transform: translateY(-4px); }
 .stat-card span { color: var(--muted); font-size: .9rem; }
 .stat-card b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.6rem; color: var(--c, var(--accent)); }
 .vivo { color: var(--ok); font-size: .9rem; }
@@ -279,12 +315,12 @@ select.form-input option { background: #0a0e1a; }
 .admin-table { width: 100%; min-width: 1080px; border-collapse: collapse; font-size: .92rem; }
 .admin-table th { text-align: left; padding: 11px 12px; color: var(--accent); border-bottom: 2px solid var(--accent); white-space: nowrap; }
 .admin-table td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.admin-table tbody tr:hover { background: rgba(150,180,220,.06); }
+.admin-table tbody tr:hover { background: rgba(150,180,220,.08); }
 .admin-table small { display: block; color: var(--muted); }
 .cod { font-weight: 700; color: var(--accent); white-space: nowrap; user-select: all; }
-.chip { display: inline-block; padding: 2px 9px; margin: 0 3px 4px 0; border: 1px solid currentColor; border-radius: 3px; font-size: .82rem; white-space: nowrap; }
+.chip { display: inline-block; padding: 2px 9px; margin: 0 3px 4px 0; border: 1px solid currentColor; border-radius: 3px; font-size: .84rem; white-space: nowrap; }
 .chip.ok { color: var(--ok); } .chip.warn { color: var(--warn); } .chip.oro { color: var(--gold); } .chip.azul { color: var(--accent); }
-.acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .manual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0; }
 .graficas { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
 .barra { margin-bottom: 11px; }
@@ -293,10 +329,9 @@ select.form-input option { background: #0a0e1a; }
 .barra .medidor span { background: var(--c, var(--accent)); box-shadow: none; }
 
 /* ---------- VALIDACIÓN ---------- */
-#validation-section { padding: 90px 20px 40px; }
-.val-card { max-width: 440px; margin: 0 auto; text-align: center; border: 2px solid var(--team-color); border-radius: 14px; background: #070a13; box-shadow: 0 0 50px var(--team-glow); overflow: hidden; }
+.val-card { max-width: 440px; margin: 0 auto; text-align: center; border: 2px solid var(--team-color); border-radius: 14px; background: rgba(7,10,19,.93); box-shadow: 0 0 50px var(--team-glow); overflow: hidden; }
 .val-body { padding: 26px 22px; }
-.val-icono { font-size: 3.6rem; color: var(--team-color); margin-bottom: 10px; }
+.val-icono { font-size: 3.6rem; color: var(--team-color); margin-bottom: 10px; filter: drop-shadow(0 0 16px var(--team-color)); }
 .val-equipo { margin: 14px 0; font-family: var(--display); color: var(--team-color); }
 .val-fila { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px dashed var(--line); text-align: right; }
 .val-fila strong { color: var(--muted); font-weight: 500; }
@@ -304,7 +339,7 @@ select.form-input option { background: #0a0e1a; }
 /* ---------- MODAL, CHAT, AVISOS ---------- */
 .modal-overlay { position: fixed; inset: 0; z-index: 2000; display: none; place-items: center; padding: 18px; background: rgba(2,3,8,.88); }
 .modal-overlay.active { display: grid; }
-.modal-content { width: 100%; max-width: 580px; max-height: 90vh; display: flex; flex-direction: column; background: var(--hull-2); border: 1px solid var(--accent); box-shadow: 0 0 50px var(--glow); }
+.modal-content { width: 100%; max-width: 580px; max-height: 90vh; display: flex; flex-direction: column; background: var(--hull-2); border: 1px solid var(--accent); box-shadow: 0 0 50px var(--glow); animation: aparecer .3s; }
 .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); }
 .modal-header h3 { margin: 0; }
 .cerrar { width: 42px; height: 42px; background: none; border: 0; color: var(--muted); font-size: 1.25rem; }
@@ -312,28 +347,27 @@ select.form-input option { background: #0a0e1a; }
 .modal-body { padding: 18px; overflow-y: auto; text-align: center; }
 .modal-body img { max-width: 100%; }
 .modal-body .qr-caja { display: inline-block; }
-
 .chat-window { position: fixed; right: 16px; bottom: 88px; z-index: 1001; width: 360px; max-width: calc(100vw - 32px); height: 500px; max-height: calc(100vh - 110px); display: none; flex-direction: column; background: var(--hull-2); border: 1px solid var(--accent); box-shadow: 0 10px 40px rgba(0,0,0,.8); }
 .chat-window.abierto { display: flex; animation: aparecer .25s; }
 .chat-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.chat-msg { max-width: 86%; padding: 10px 13px; border-radius: 10px; font-size: .95rem; }
+.chat-msg { max-width: 86%; padding: 10px 13px; border-radius: 10px; font-size: .96rem; animation: aparecer .25s; }
 .chat-msg.bot { align-self: flex-start; background: #1a2236; border-bottom-left-radius: 0; }
 .chat-msg.user { align-self: flex-end; background: var(--accent); color: #04060d; border-bottom-right-radius: 0; }
 .chat-rapidas { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; }
-.chat-rapidas button { flex: none; padding: 6px 12px; border-radius: 20px; background: none; color: var(--text); border: 1px solid var(--line); font-size: .87rem; }
+.chat-rapidas button { flex: none; padding: 6px 12px; border-radius: 20px; background: none; color: var(--text); border: 1px solid var(--line); font-size: .88rem; }
 .chat-rapidas button:hover { border-color: var(--accent); }
 .chat-input-area { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
-
 #avisos { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 9998; width: min(430px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .aviso { padding: 13px 16px; background: #0d1322; border-left: 4px solid var(--accent); box-shadow: 0 8px 30px rgba(0,0,0,.7); animation: aparecer .25s; }
 .aviso.ok { border-color: var(--ok); } .aviso.error { border-color: var(--bad); }
 
 @media (max-width: 900px) {
-    .rejilla-2 { grid-template-columns: 1fr; }
+    .rejilla-2, .crew { grid-template-columns: 1fr; }
+    .crew { gap: 6px; }
+    #v-crew { height: 46vh; }
     .escena-3d { max-width: 360px; width: 100%; margin: 0 auto; }
     .filtros { grid-template-columns: 1fr 1fr; }
-    .filtros .form-input:first-child { grid-column: 1 / -1; }
-    .filtros .btn-sw { grid-column: 1 / -1; }
+    .filtros .form-input:first-child, .filtros .btn-sw { grid-column: 1 / -1; }
     .admin-table { min-width: 0; }
     .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; }
     .admin-table thead { display: none; }
@@ -344,18 +378,23 @@ select.form-input option { background: #0a0e1a; }
     .admin-table td.vacio::before { content: none; }
 }
 @media (max-width: 560px) {
-    .planeta.grande { width: 170px; height: 170px; }
     .panel { padding: 18px 15px; }
     .app-section { padding-left: 13px; padding-right: 13px; }
-    .time-box { min-width: 0; flex: 1; }
+    .hero-section .countdown-timer { width: 100%; }
+    .time-box { min-width: 62px; }
     .time-box b { font-size: 1.05rem; }
+    .musica { padding-right: 14px; }
+    .musica input { width: 58px; }
+    .puente { grid-template-columns: 130px 1fr; gap: 8px; background: linear-gradient(90deg, transparent 120px, rgba(11,16,29,.88) 150px); }
+    .puente-texto p { font-size: 1rem; }
+    .crew-puntos { flex-wrap: wrap; }
+    .crew-puntos button { flex: 1 0 28%; }
     .chat-window { right: 0; bottom: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; }
     #crawl.activo { overflow-y: auto; }
-    #crawl::after { display: none; }
-    .crawl-plano { transform: none; }
+    .crawl-plano { transform: none; -webkit-mask-image: none; mask-image: none; }
     #crawl.activo .crawl-texto { top: 60px; animation: none; }
 }
 </style>
@@ -364,36 +403,42 @@ select.form-input option { background: #0a0e1a; }
 
 <div id="flash-overlay"></div>
 <canvas id="hyperspace"></canvas>
-<div class="escena" aria-hidden="true">
-    <div class="planeta grande" data-prof="16"></div>
-    <div class="planeta chico" data-prof="-10"></div>
-</div>
 <div id="avisos" role="status" aria-live="polite"></div>
 
-<button class="flotante home-fab" onclick="logout()" aria-label="Volver al inicio" title="Volver al inicio">
-    <i class="fas fa-house"></i>
-    <img src="REGCEN.jpeg" alt="" onerror="this.remove()">
-</button>
-<button class="flotante sound-fab" id="sound-fab" onclick="alternarSonido()" aria-label="Activar o silenciar sonido" title="Sonido"><i class="fas fa-volume-high"></i></button>
+<!-- MÚSICA DE FONDO: archivo "FOUND SOUND.mp3" en la misma carpeta que este index.html -->
+<audio id="bg-audio" loop preload="auto" src="FOUND%20SOUND.mp3"></audio>
 
+<!-- COMPUERTAS -->
+<div id="compuertas">
+    <div class="hoja izq"></div><div class="hoja der"></div>
+    <div class="cerradura">
+        <img src="REGCEN.jpeg" alt="REGCEN" onerror="this.remove()">
+        <h2>Nave REGCEN</h2>
+        <p>La tripulación está lista. ¿Abordas?</p>
+        <div class="pila">
+            <button class="btn-sw" onclick="abordar(true)"><i class="fas fa-volume-high"></i>Abordar con música</button>
+            <button class="btn-sw alt" onclick="abordar(false)">Entrar en silencio</button>
+        </div>
+    </div>
+</div>
+
+<button class="flotante home-fab" onclick="logout()" aria-label="Volver al inicio" title="Volver al inicio">
+    <i class="fas fa-house"></i><img src="REGCEN.jpeg" alt="" onerror="this.remove()">
+</button>
+<div class="musica" id="musica">
+    <button id="sound-fab" onclick="alternarSonido()" aria-label="Activar o silenciar música" title="Música"><i class="fas fa-volume-xmark"></i></button>
+    <span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <input type="range" id="volumen" min="0" max="100" aria-label="Volumen de la música" oninput="cambiarVolumen(this.value)">
+</div>
 <div class="saber-dock" id="saber-dock">
-    <button class="saber-btn" onclick="alternarSable()" aria-label="Encender sable y elegir color" title="Enciende tu sable">
-        <span class="saber-hoja"></span><span class="saber-puno"></span>
-    </button>
+    <button class="saber-btn" onclick="alternarSable()" aria-label="Encender sable y elegir color" title="Enciende tu sable"><span class="saber-hoja"></span><span class="saber-puno"></span></button>
     <div class="saber-colores" id="saber-colores"></div>
 </div>
 
-<audio id="bg-audio" loop preload="auto"><source src="FOUND SOUND.mp3" type="audio/mpeg"></audio>
-
 <button class="flotante chat-fab" id="chat-fab" onclick="toggleChat()" aria-label="Abrir asistente"><i class="fas fa-robot"></i></button>
 <div class="chat-window" id="chat-window" role="dialog" aria-label="Asistente Jedi">
-    <div class="modal-header">
-        <h3><i class="fas fa-jedi"></i>Asistente Jedi</h3>
-        <button class="cerrar" onclick="toggleChat()" aria-label="Cerrar chat"><i class="fas fa-xmark"></i></button>
-    </div>
-    <div class="chat-body" id="chat-body">
-        <div class="chat-msg bot">¡Que la Fuerza te acompañe, joven padawan! Soy tu guía en esta aventura. ¿Tienes dudas sobre el evento, los talleres o tu equipo?</div>
-    </div>
+    <div class="modal-header"><h3><i class="fas fa-jedi"></i>Asistente Jedi</h3><button class="cerrar" onclick="toggleChat()" aria-label="Cerrar chat"><i class="fas fa-xmark"></i></button></div>
+    <div class="chat-body" id="chat-body"><div class="chat-msg bot">¡Que la Fuerza te acompañe, joven padawan! Soy tu guía en esta aventura. ¿Tienes dudas sobre el evento, los talleres o tu equipo?</div></div>
     <div class="chat-rapidas">
         <button onclick="preguntar('¿Dónde es el evento?')">Ubicación</button>
         <button onclick="preguntar('¿Qué debo llevar?')">Qué llevar</button>
@@ -409,10 +454,7 @@ select.form-input option { background: #0a0e1a; }
 
 <div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
     <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
-        <div class="modal-header">
-            <h3 id="modal-titulo"></h3>
-            <button class="cerrar" id="modal-cerrar" onclick="closeModal()" aria-label="Cerrar"><i class="fas fa-xmark"></i></button>
-        </div>
+        <div class="modal-header"><h3 id="modal-titulo"></h3><button class="cerrar" id="modal-cerrar" onclick="closeModal()" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div>
         <div class="modal-body" id="modal-body"></div>
     </div>
 </div>
@@ -422,40 +464,46 @@ select.form-input option { background: #0a0e1a; }
     <div class="crawl-plano"><div class="crawl-texto" id="crawl-texto">
         <h2>Encuentro Regional REGCEN<br>Misión Irapuato</h2>
         <p>Una llamada recorre la región. Desde Pachuca, Aguascalientes, Irapuato, San Luis Potosí, Durango y León, jóvenes valientes preparan sus naves para reunirse en un mismo destino.</p>
+        <p>UMBRA, la sombra de la duda, susurra que nadie está listo para la misión. Pero Nara, Bront, Faro, Kiro y la Maestra Olen conocen un secreto: nadie viaja solo.</p>
         <p>Dieciséis equipos esperan a sus integrantes. Nueve talleres abrirán sus puertas a quienes quieran descubrir y compartir sus dones.</p>
-        <p>No se necesita ser un gran maestro para responder. Basta un corazón dispuesto, un espíritu alegre y el deseo de caminar junto a otros.</p>
-        <p>El 5 de febrero de 2027 se encenderá una nueva luz. La aventura está por comenzar, y en la tripulación todavía hay un lugar con tu nombre...</p>
+        <p>El 5 de febrero de 2027 se encenderá una nueva luz. En la tripulación todavía hay un lugar con tu nombre...</p>
     </div></div>
     <button class="btn-sw crawl-cerrar" id="crawl-cerrar" onclick="cerrarCrawl()">Cerrar prólogo</button>
 </div>
 
 <!-- PORTADA -->
 <section id="hero-section">
-    <svg class="dunas" viewBox="0 0 1440 340" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-            <radialGradient id="sol1"><stop offset="0" stop-color="#fff3cf"/><stop offset=".45" stop-color="#ffc46b"/><stop offset="1" stop-color="#ff8a4a" stop-opacity="0"/></radialGradient>
-            <radialGradient id="sol2"><stop offset="0" stop-color="#ffd9c2"/><stop offset=".45" stop-color="#ff7b57"/><stop offset="1" stop-color="#d83b3b" stop-opacity="0"/></radialGradient>
-            <linearGradient id="arena1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d3b34"/><stop offset="1" stop-color="#22131f"/></linearGradient>
-            <linearGradient id="arena2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1a2a"/><stop offset="1" stop-color="#070811"/></linearGradient>
-        </defs>
-        <ellipse cx="1010" cy="130" rx="84" ry="96" fill="url(#sol1)"/>
-        <ellipse cx="1150" cy="176" rx="54" ry="62" fill="url(#sol2)"/>
-        <path d="M0 215 C220 140 390 235 640 195 S1090 150 1440 215 V340 H0Z" fill="url(#arena1)"/>
-        <path d="M0 275 C260 215 470 300 760 255 S1230 230 1440 285 V340 H0Z" fill="url(#arena2)"/>
-    </svg>
-    <img class="hero-logo" src="REGCEN.jpeg" alt="REGCEN" onerror="this.remove()">
     <h1 class="hero-title">Encuentro Regional<span>REGCEN</span></h1>
     <p class="hero-slogan">"Una aventura galácticamente espiritual te espera"</p>
     <div class="countdown-timer" data-reloj></div>
     <div class="hero-acciones">
         <button class="btn-sw" onclick="goToLogin()"><i class="fas fa-shuttle-space"></i>Saltar al hiperespacio</button>
+        <button class="btn-sw alt solo3d" onclick="verTripulacion()"><i class="fas fa-users"></i>Conocer a la tripulación</button>
         <button class="btn-sw alt" onclick="abrirCrawl()"><i class="fas fa-scroll"></i>Ver el prólogo</button>
     </div>
+    <div class="ventana" id="v-hero" title="Toca a un personaje para saludarlo"></div>
     <div class="hero-datos">
         <span><i class="fas fa-calendar-day"></i>5 de febrero de 2027</span>
         <span><i class="fas fa-location-dot"></i>Irapuato, Guanajuato</span>
         <span><i class="fas fa-screwdriver-wrench"></i>9 talleres</span>
-        <span><i class="fas fa-users"></i>16 equipos</span>
+        <span><i class="fas fa-shield-halved"></i>16 equipos</span>
+    </div>
+</section>
+
+<!-- TRIPULACIÓN -->
+<section id="crew-section" class="app-section">
+    <div class="crew">
+        <div class="ventana" id="v-crew" title="Arrastra para girar"></div>
+        <div>
+            <div class="crew-ficha" id="crew-ficha"></div>
+            <div class="crew-puntos" id="crew-puntos"></div>
+            <div class="acciones">
+                <button class="btn-sw" onclick="saludarCrew()"><i class="fas fa-hand"></i>Saludar</button>
+                <button class="btn-sw alt" id="btn-companero" onclick="elegirCompanero()">Elegir como compañero</button>
+                <button class="btn-sw alt" onclick="logout()">Volver</button>
+            </div>
+            <p class="nota separa">Arrastra al personaje para girarlo.</p>
+        </div>
     </div>
 </section>
 
@@ -469,17 +517,13 @@ select.form-input option { background: #0a0e1a; }
             <button class="btn-sw alt" onclick="mostrarAcceso('admin')"><i class="fab fa-jedi-order"></i>Consejo REGCEN</button>
         </div>
         <form id="user-login-form" class="oculto" onsubmit="event.preventDefault();loginUser()">
-            <div class="form-group">
-                <label class="form-label" for="login-code"><i class="fas fa-id-badge"></i> Código de registro</label>
-                <input type="text" class="form-input" id="login-code" placeholder="Ej. IRT-A1B2" autocomplete="off" autocapitalize="characters">
-            </div>
+            <div class="form-group"><label class="form-label" for="login-code"><i class="fas fa-id-badge"></i> Código de registro</label>
+                <input type="text" class="form-input" id="login-code" placeholder="Ej. IRT-A1B2" autocomplete="off" autocapitalize="characters"></div>
             <div class="pila"><button class="btn-sw">Entrar</button><button type="button" class="btn-sw alt" onclick="mostrarAcceso()">Volver</button></div>
         </form>
         <form id="admin-login-form" class="oculto" onsubmit="event.preventDefault();loginAdmin()">
-            <div class="form-group">
-                <label class="form-label" for="admin-pass"><i class="fas fa-key"></i> Contraseña del Consejo</label>
-                <input type="password" class="form-input" id="admin-pass" autocomplete="off">
-            </div>
+            <div class="form-group"><label class="form-label" for="admin-pass"><i class="fas fa-key"></i> Contraseña del Consejo</label>
+                <input type="password" class="form-input" id="admin-pass" autocomplete="off"></div>
             <div class="pila"><button class="btn-sw">Acceder</button><button type="button" class="btn-sw alt" onclick="mostrarAcceso()">Volver</button></div>
         </form>
     </div>
@@ -609,6 +653,10 @@ select.form-input option { background: #0a0e1a; }
         <div><h2 id="saludo">Mi panel</h2><span class="nota">Rango: <span class="rango" id="rango-top"></span></span></div>
         <button class="btn-sw alt mini" onclick="logout()">Cerrar sesión</button>
     </div>
+    <div class="puente solo3d">
+        <div class="ventana" id="v-comp" title="Toca para saludar"></div>
+        <div class="puente-texto"><span class="rango" id="comp-nombre"></span><p id="comp-frase"></p><button class="btn-sw alt mini" onclick="siguienteCompanero()"><i class="fas fa-repeat"></i>Cambiar compañero</button></div>
+    </div>
     <div class="tabs" role="tablist">
         <button role="tab" data-tab="u-pase" onclick="abrirTab(this)"><i class="fas fa-id-card-clip"></i>Mi pase</button>
         <button role="tab" data-tab="u-evento" onclick="abrirTab(this)"><i class="fas fa-map-location-dot"></i>Evento</button>
@@ -644,8 +692,8 @@ select.form-input option { background: #0a0e1a; }
         <iframe class="mapa" title="Mapa del evento" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Calle+Francisco+Sarabia+511,+Fracc+Niños+Héroes,+Irapuato,+Gto.&output=embed"></iframe>
         <div class="dato"><i class="fas fa-circle-info"></i><div><strong>Nota importante</strong>Presenta tu pase digital en la entrada. Tu código es personal e intransferible.</div></div>
         <div class="acciones">
-            <a class="btn-sw" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Calle+Francisco+Sarabia+511+Fracc+Niños+Héroes+Irapuato"><i class="fas fa-route"></i>Cómo llegar</a>
-            <a class="btn-sw alt" style="text-decoration:none" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Encuentro%20Regional%20REGCEN&dates=20270205T160000/20270205T170000&ctz=America/Mexico_City&location=Calle%20Francisco%20Sarabia%20511%2C%20Irapuato%2C%20Gto.&details=Inicio%2016%3A00%20hrs.%20Lleva%20tu%20pase%20digital."><i class="fas fa-calendar-plus"></i>Agregar al calendario</a>
+            <a class="btn-sw" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Calle+Francisco+Sarabia+511+Fracc+Niños+Héroes+Irapuato"><i class="fas fa-route"></i>Cómo llegar</a>
+            <a class="btn-sw alt" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Encuentro%20Regional%20REGCEN&dates=20270205T160000/20270205T170000&ctz=America/Mexico_City&location=Calle%20Francisco%20Sarabia%20511%2C%20Irapuato%2C%20Gto.&details=Inicio%2016%3A00%20hrs.%20Lleva%20tu%20pase%20digital."><i class="fas fa-calendar-plus"></i>Agregar al calendario</a>
         </div>
     </div></div>
     <div class="vista" id="u-talleres">
@@ -734,12 +782,22 @@ const HOLOCRONES = [
     ['Cada miembro del equipo es distinto, y por eso todos hacen falta.', '1 Corintios 12, 12-20'],
     ['Cuando se acaben tus fuerzas, espera: volverás a volar.', 'Isaías 40, 31']
 ];
+// Tripulación original de REGCEN (mismo orden que los modelos 3D)
+const TRIPULACION = [
+    { nombre: 'Nara Vey', rol: 'Piloto exploradora', virtud: 'Valentía', desc: 'Ha cruzado nebulosas sin mapa y siempre vuelve por quien se quedó atrás. Dice que el miedo también puede viajar, pero nunca en el asiento del piloto.', frase: '¡Motores listos! Hoy avanzamos un poco más.' },
+    { nombre: 'Bront', rol: 'Guardián de la montaña viva', virtud: 'Fortaleza', desc: 'Nació de la roca de una luna antigua. Habla poco, carga mucho y sus cristales brillan cuando alguien pide ayuda.', frase: 'Paso firme. Yo te cubro.' },
+    { nombre: 'Faro', rol: 'Autómata linterna', virtud: 'Esperanza', desc: 'Lo construyeron para alumbrar un puerto abandonado. Esperó cien años sin apagarse, y al fin llegó una nave.', frase: 'Mi luz está encendida. ¿Y la tuya?' },
+    { nombre: 'Maestra Olen', rol: 'Tejedora de constelaciones', virtud: 'Sabiduría', desc: 'Conoce el nombre de cada estrella y aun así escucha antes de hablar. Su báculo guarda la luz de un pequeño sol.', frase: 'Respira y escucha: la respuesta suele llegar en silencio.' },
+    { nombre: 'Kiro', rol: 'Criatura de las auroras', virtud: 'Alegría', desc: 'Tiene seis patas, dos antenas y cero paciencia para la tristeza. Detecta a un amigo nuevo a tres planetas de distancia.', frase: '¡Prrrip! (Eso significa que le caes muy bien.)' },
+    { nombre: 'Umbra', rol: 'La sombra errante', virtud: 'La duda', desc: 'Susurra que no eres suficiente. Pierde fuerza cada vez que un equipo permanece unido y alguien enciende una luz.', frase: '' }
+];
 
 // ============================================================
 // ESTADO Y UTILIDADES
 // ============================================================
 let registros = [], currentUser = null, esAdmin = false, dbReady = false, cargaOk = false;
 let comprobanteBase64 = null, pasoActual = 1, detenerVivo = null, guardando = false, staffPendiente = null, qrCodigo = null;
+let mundo = null, seccionActual = 'hero-section', isJumping = false, colorSable = SABLES.azul, crewSel = 0;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -748,6 +806,7 @@ const guardar = (k, v) => { try { localStorage.setItem('regcen_' + k, JSON.strin
 const talleresDe = r => Array.isArray(r.talleresElegidos) ? r.talleresElegidos : [];
 const equipoDe = r => EQUIPOS_SW.find(e => e.id === r.equipoId);
 const refRegistro = codigo => window.firebaseDoc(window.db, 'registros', codigo);
+let companero = Math.min(4, Math.max(0, leer('companero', 2)));
 
 function avisar(texto, tipo = '') {
     const d = document.createElement('div');
@@ -782,7 +841,6 @@ window.addEventListener('firebaseReady', async () => {
     await cargarRegistrosDesdeFirebase();
     procesarURLValidacion();
 });
-
 async function cargarRegistrosDesdeFirebase() {
     try {
         const snap = await window.firebaseGetDocs(window.firebaseCollection(window.db, 'registros'));
@@ -794,7 +852,6 @@ async function cargarRegistrosDesdeFirebase() {
     }
     return cargaOk;
 }
-
 function iniciarTiempoReal() {
     if (detenerVivo) return;
     let primera = true;
@@ -809,13 +866,11 @@ function iniciarTiempoReal() {
         primera = false;
     }, e => console.error('Tiempo real no disponible:', e));
 }
-
 function aplicarLocal(codigo, cambios) {
     const r = registros.find(x => x.codigo === codigo);
     if (r) Object.assign(r, cambios);
     if (currentUser && currentUser.codigo === codigo) Object.assign(currentUser, cambios);
 }
-
 function generateCode(estado) {
     const abrev = { 'Pachuca': 'PCH', 'Aguascalientes': 'AGS', 'Irapuato': 'IRT', 'San Luis Potosí': 'SLP', 'Durango': 'DGO', 'León': 'LEO' };
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -846,68 +901,432 @@ function asignarEquipo() {
 }
 
 // ============================================================
-// HIPERESPACIO
+// MUNDO 3D
 // ============================================================
-const canvas = $('hyperspace'), ctx = canvas.getContext('2d');
-let width, height, stars = [], speed = .5, targetSpeed = .5, isJumping = false, colorSable = SABLES.azul;
-function initStars() {
-    width = canvas.width = innerWidth;
-    height = canvas.height = innerHeight;
-    stars = Array.from({ length: 190 }, () => ({ x: (Math.random() - .5) * width, y: (Math.random() - .5) * height, z: Math.random() * width + 1, tinte: Math.random() > .72, size: Math.random() * 1.7 + .5 }));
-}
-function animateStars() {
-    ctx.fillStyle = 'rgba(4,6,13,.32)';
-    ctx.fillRect(0, 0, width, height);
-    speed += (targetSpeed - speed) * .08;
-    for (const s of stars) {
-        s.z -= speed;
-        if (s.z <= 1) { s.x = (Math.random() - .5) * width; s.y = (Math.random() - .5) * height; s.z = width; }
-        const k = 500 / s.z, px = s.x * k + width / 2, py = s.y * k + height / 2;
-        if (px < 0 || px > width || py < 0 || py > height) continue;
-        const pk = 500 / (s.z + (isJumping ? speed * 1.6 : 1));
-        ctx.beginPath();
-        ctx.strokeStyle = s.tinte ? colorSable : '#fff';
-        ctx.lineWidth = Math.max(.3, (1 - s.z / width) * 2.8 * s.size);
-        ctx.moveTo(px, py);
-        ctx.lineTo(s.x * pk + width / 2, s.y * pk + height / 2);
-        ctx.stroke();
+function crearMundo() {
+    const T = THREE, canvas = $('hyperspace'), tactil = matchMedia('(pointer: coarse)').matches;
+    const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    R.autoClear = false;
+    R.outputEncoding = T.sRGBEncoding;
+    R.toneMapping = T.ACESFilmicToneMapping;
+    R.toneMappingExposure = 1.2;
+    R.shadowMap.enabled = !tactil;
+    R.shadowMap.type = T.PCFSoftShadowMap;
+    let ratio = Math.min(devicePixelRatio || 1, tactil ? 1.5 : 2);
+
+    // ---- Ruido procedural para texturas ----
+    const azar = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+    const mez = (a, b, t) => a + (b - a) * t;
+    const ruido = (x, y, z) => {
+        const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
+        let u = x - i, v = y - j, w = z - k;
+        u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w);
+        return mez(mez(mez(azar(i, j, k), azar(i + 1, j, k), u), mez(azar(i, j + 1, k), azar(i + 1, j + 1, k), u), v),
+            mez(mez(azar(i, j, k + 1), azar(i + 1, j, k + 1), u), mez(azar(i, j + 1, k + 1), azar(i + 1, j + 1, k + 1), u), v), w);
+    };
+    const fbm = (x, y, z, n) => { let s = 0, a = .5; for (let i = 0; i < n; i++) { s += a * ruido(x, y, z); x *= 2.03; y *= 2.03; z *= 2.03; a *= .5; } return s; };
+    const rampa = (p, t) => {
+        t = Math.max(0, Math.min(.9999, t)) * (p.length - 1);
+        const i = Math.floor(t), f = t - i;
+        return [0, 1, 2].map(c => mez(p[i][c], p[i + 1][c], f));
+    };
+    function texEsfera(w, h, fn) {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const x = c.getContext('2d'), d = x.createImageData(w, h);
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+            const a = i / w * Math.PI * 2, b = j / h * Math.PI, p = fn(Math.cos(a) * Math.sin(b), Math.cos(b), Math.sin(a) * Math.sin(b)), o = (j * w + i) * 4;
+            d.data[o] = p[0]; d.data[o + 1] = p[1]; d.data[o + 2] = p[2]; d.data[o + 3] = 255;
+        }
+        x.putImageData(d, 0, 0);
+        const t = new T.CanvasTexture(c);
+        t.encoding = T.sRGBEncoding; t.wrapS = T.RepeatWrapping;
+        return t;
     }
-    if (!REDUCE) requestAnimationFrame(animateStars);
+    const cHalo = document.createElement('canvas'); cHalo.width = cHalo.height = 128;
+    { const x = cHalo.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.22, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+    const tHalo = new T.CanvasTexture(cHalo);
+    const halo = (color, tam, op = 1) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tHalo, color, transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false })); s.scale.set(tam, tam, 1); return s; };
+    const cGrano = document.createElement('canvas'); cGrano.width = cGrano.height = 128;
+    { const x = cGrano.getContext('2d'), d = x.createImageData(128, 128); for (let i = 0; i < 16384; i++) { const n = (ruido((i % 128) / 5, Math.floor(i / 128) / 5, 3) * .5 + Math.random() * .5) * 255; d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = n; d.data[i * 4 + 3] = 255; } x.putImageData(d, 0, 0); }
+    const tGrano = new T.CanvasTexture(cGrano); tGrano.wrapS = tGrano.wrapT = T.RepeatWrapping; tGrano.repeat.set(4, 4);
+
+    const mat = (color, rug = .6, met = 0, extra = {}) => new T.MeshStandardMaterial({ color, roughness: rug, metalness: met, bumpMap: tGrano, bumpScale: .006, side: T.DoubleSide, ...extra });
+    const luz = (color, f = 1.6) => new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(f), side: T.DoubleSide });
+    const V2 = (x, y) => new T.Vector2(x, y);
+    const pon = (padre, geo, m, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx) => {
+        const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.castShadow = o.receiveShadow = true; padre.add(o); return o;
+    };
+    const grupo = (padre, x = 0, y = 0, z = 0) => { const g = new T.Group(); g.position.set(x, y, z); if (padre) padre.add(g); return g; };
+    const esfera = new T.SphereGeometry(1, 36, 26);
+    const torno = (pts, n = 48) => new T.LatheGeometry(pts.map(p => V2(p[0], p[1])), n);
+    const hueso = (r1, r2, l) => {
+        const p = [];
+        for (let i = 0; i <= 6; i++) { const a = -Math.PI / 2 + i / 6 * Math.PI / 2; p.push([Math.abs(Math.cos(a)) * r2, -l + Math.sin(a) * r2]); }
+        for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; p.push([Math.abs(Math.cos(a)) * r1, Math.sin(a) * r1]); }
+        return torno(p, 22);
+    };
+
+    // ---- Espacio ----
+    const esp = new T.Scene(), camE = new T.PerspectiveCamera(55, 1, .1, 900);
+    esp.add(new T.Mesh(new T.SphereGeometry(420, 32, 20), new T.MeshBasicMaterial({ side: T.BackSide, map: texEsfera(256, 128, (x, y, z) => {
+        const n = Math.pow(fbm(x * 2.2 + 5, y * 2.8, z * 2.2, 5), 2.3), m = fbm(x * 3 + 20, y * 3, z * 3, 4);
+        return [4 + n * 230 * m, 6 + n * 115 * (1.1 - m), 16 + n * 330 * (1.15 - m * .6)];
+    }) })));
+    const sol = new T.DirectionalLight(0xfff0d8, 3.1); sol.position.set(-60, 34, 30); esp.add(sol, new T.AmbientLight(0x2a3e6a, .5));
+    const atmosfera = (color, r) => new T.Mesh(new T.SphereGeometry(r, 48, 32), new T.ShaderMaterial({
+        uniforms: { c: { value: new T.Color(color) } }, side: T.BackSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+        vertexShader: 'varying vec3 n;varying vec3 p;void main(){n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);p=normalize(q.xyz);gl_Position=projectionMatrix*q;}',
+        fragmentShader: 'uniform vec3 c;varying vec3 n;varying vec3 p;void main(){float f=pow(max(dot(n,p),0.),2.4)*2.4;float l=smoothstep(-.5,.7,dot(n,normalize(vec3(-.8,.45,.4))));gl_FragColor=vec4(c*f*l,f*l);}'
+    }));
+    const gigante = grupo(esp);
+    const gBola = new T.Mesh(new T.SphereGeometry(16, 64, 44), new T.MeshStandardMaterial({ roughness: .9, map: texEsfera(512, 256, (x, y, z) => {
+        const g = fbm(x * 3, y * 3, z * 3, 4), b = Math.sin(y * 22 + g * 7) * .5 + .5, f = fbm(x * 5, y * 26 + g * 4, z * 5, 4);
+        return rampa([[92, 44, 48], [196, 116, 78], [240, 194, 142], [160, 82, 66], [250, 222, 184]], b * .62 + f * .4);
+    }) }));
+    gigante.add(gBola, atmosfera(0xffa564, 17.6));
+    const anillo = new T.Mesh(new T.RingGeometry(20, 36, 140, 1), new T.ShaderMaterial({
+        side: T.DoubleSide, transparent: true, depthWrite: false,
+        vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'varying vec3 p;float h(float x){return fract(sin(x*91.7)*4375.5);}float n(float x){return mix(h(floor(x)),h(floor(x)+1.),smoothstep(0.,1.,fract(x)));}void main(){float r=length(p.xy);float d=n(r*1.6)*.5+n(r*7.)*.35+n(r*26.)*.15;float a=smoothstep(20.,22.,r)*smoothstep(36.,32.,r)*d;a*=1.-.93*smoothstep(.45,0.,abs(r-29.));gl_FragColor=vec4(mix(vec3(.62,.44,.35),vec3(1.,.88,.72),d),a*.85);}'
+    }));
+    anillo.rotation.set(1.22, .28, 0); gigante.add(anillo);
+    const oceano = grupo(esp);
+    const oBola = new T.Mesh(new T.SphereGeometry(7, 48, 32), new T.MeshStandardMaterial({ roughness: .7, map: texEsfera(512, 256, (x, y, z) => {
+        const t = fbm(x * 2.4 + 9, y * 2.4, z * 2.4, 5), nube = Math.max(0, fbm(x * 4 + 30, y * 7, z * 4, 5) - .47) * 5;
+        const b = Math.abs(y) > .86 ? [235, 244, 250] : t > .5 ? rampa([[64, 112, 70], [148, 132, 84], [110, 86, 66]], (t - .5) * 5) : rampa([[8, 32, 78], [14, 78, 126], [40, 142, 160]], t * 2);
+        return b.map(c => mez(c, 246, Math.min(.92, nube)));
+    }) }));
+    oceano.add(oBola, atmosfera(0x5cb8ff, 8));
+    const solHalo = halo(0xffe2b0, 60, .75); solHalo.position.set(-120, 70, -260); esp.add(solHalo);
+
+    // Portal estelar
+    const portal = grupo(esp), metalNave = mat(0x8794a8, .4, .85), oscuro = mat(0x252d3a, .55, .8);
+    portal.add(new T.Mesh(new T.TorusGeometry(6, .5, 14, 80), metalNave));
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, m = pon(portal, new T.BoxGeometry(1.5, 1, 1.3), i % 3 ? oscuro : metalNave, Math.cos(a) * 6.2, Math.sin(a) * 6.2); m.rotation.z = a; const h = halo(0x6fd3ff, 1.5); h.position.set(Math.cos(a) * 5.4, Math.sin(a) * 5.4, .4); portal.add(h); }
+    const velo = new T.Mesh(new T.CircleGeometry(5.5, 48), new T.ShaderMaterial({ uniforms: { t: { value: 0 } }, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
+        vertexShader: 'varying vec2 u;void main(){u=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'uniform float t;varying vec2 u;void main(){float r=length(u)*2.;float a=atan(u.y,u.x);float s=.5+.5*sin(a*5.+r*13.-t*2.);gl_FragColor=vec4(vec3(.2,.65,1.)*(s*.5+.2)*smoothstep(1.,.2,r),1.);}' }));
+    portal.add(velo);
+
+    // Asteroides
+    const gRoca = (r, d = 2, s = 1) => { const g = new T.IcosahedronGeometry(r, d), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = .72 + fbm(x / r * 1.5 + s, y / r * 1.5, z / r * 1.5, 3) * .62; p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; };
+    const nAst = 46, aster = new T.InstancedMesh(gRoca(1, 2, 4), mat(0x6d625c, .95), nAst), dA = [], ob = new T.Object3D();
+    for (let i = 0; i < nAst; i++) dA.push({ x: (Math.random() - .5) * 190, y: -30 + Math.random() * 20, z: -60 - Math.random() * 90, s: .3 + Math.random() ** 3 * 2.3, v: .3 + Math.random() * .8, r: Math.random() * 6 });
+    aster.frustumCulled = false; esp.add(aster);
+
+    // Naves originales con alas de media luna
+    function nave(color) {
+        const g = grupo(), casco = mat(0xc9d0da, .36, .7), tinte = mat(color, .4, .55);
+        const f = pon(g, torno([[0, -2.2], [.42, -2], [.62, -1], [.6, .2], [.36, 1.7], [0, 2.7]], 26), casco, 0, 0, 0, 1, 1, .62); f.rotation.x = Math.PI / 2;
+        const s = new T.Shape(); s.moveTo(.35, 1); s.bezierCurveTo(2, 1.1, 3.6, .2, 4, -2.7); s.bezierCurveTo(2.9, -1.1, 1.5, -.9, .35, -1.5); s.closePath();
+        const w = new T.ExtrudeGeometry(s, { depth: .1, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 2, curveSegments: 18 }); w.rotateX(Math.PI / 2);
+        pon(g, w, tinte); pon(g, w, tinte, 0, 0, 0, -1, 1, 1);
+        pon(g, esfera, mat(0x0c1a2a, .06, .9), 0, .3, .8, .27, .23, .68);
+        [-.7, 0, .7].forEach((x, i) => { const m = pon(g, new T.CylinderGeometry(.2, .28, .85, 20), oscuro, x, i === 1 ? .22 : 0, -1.8); m.rotation.x = Math.PI / 2; const h = halo(0x74c8ff, 1.7); h.position.set(x, i === 1 ? .22 : 0, -2.5); g.add(h); });
+        esp.add(g); return g;
+    }
+    const naves = [0xb9503a, 0x2f8f89, 0xd49a35, 0x6b57b5].map((c, i) => ({ g: nave(c), t: i * .27, v: .035 + i * .008, y: [9, -7, 16, 2][i], z: [-34, -26, -60, -48][i], d: i % 2 ? -1 : 1, s: [.95, .75, 1.2, .9][i] }));
+
+    // Estrellas e hiperespacio
+    const nE = tactil ? 650 : 1200, pE = new Float32Array(nE * 3), lE = new Float32Array(nE * 6), cE = new Float32Array(nE * 3);
+    for (let i = 0; i < nE; i++) { pE[i * 3] = (Math.random() - .5) * 260; pE[i * 3 + 1] = (Math.random() - .5) * 180; pE[i * 3 + 2] = -Math.random() * 300; const q = Math.random(); cE.set(q > .85 ? [1, .78, .6] : q > .6 ? [.65, .84, 1] : [1, 1, 1], i * 3); }
+    const gE = new T.BufferGeometry(); gE.setAttribute('position', new T.BufferAttribute(pE, 3)); gE.setAttribute('color', new T.BufferAttribute(cE, 3));
+    const puntos = new T.Points(gE, new T.PointsMaterial({ size: .95, map: tHalo, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); puntos.frustumCulled = false; esp.add(puntos);
+    const gL = new T.BufferGeometry(); gL.setAttribute('position', new T.BufferAttribute(lE, 3));
+    const lineas = new T.LineSegments(gL, new T.LineBasicMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); lineas.frustumCulled = false; esp.add(lineas);
+    const tunel = new T.Mesh(new T.CylinderGeometry(9, 9, 260, 60, 1, true), new T.ShaderMaterial({
+        uniforms: { t: { value: 0 }, a: { value: 0 }, c: { value: new T.Color(colorSable) } }, side: T.BackSide, transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending,
+        vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'uniform float t,a;uniform vec3 c;varying vec2 u;float h(float x){return fract(sin(x*127.1)*43758.5);}void main(){float x=u.x*150.;float k=h(floor(x));float s=smoothstep(.35,1.,fract(u.y*2.+k*9.+t*(1.5+k*2.5)));float b=smoothstep(0.,.5,fract(x))*smoothstep(1.,.5,fract(x));gl_FragColor=vec4(mix(c,vec3(1.),k*.6)*s*b*a*1.6,1.);}'
+    }));
+    tunel.rotation.x = Math.PI / 2; tunel.position.z = -120; esp.add(tunel);
+
+    // ---- Reflejos de estudio (dan realismo a metales y cristal) ----
+    const est = new T.Scene();
+    est.add(new T.Mesh(new T.SphereGeometry(20, 20, 14), new T.MeshBasicMaterial({ color: 0x101a30, side: T.BackSide })));
+    [[8, 8, 6, 5, 3, 0xfff1da, 6], [-9, 3, 4, 2, 7, 0x6fb8ff, 5], [0, 5, -10, 9, 1.5, 0xffa06a, 4], [3, -8, 3, 8, 8, 0x26324e, 1]].forEach(([x, y, z, w, h, c, f]) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), luz(c, f)); m.position.set(x, y, z); m.lookAt(0, 0, 0); est.add(m); });
+    const pm = new T.PMREMGenerator(R), entorno = pm.fromScene(est, .03).texture;
+    esp.environment = null;
+
+    // ---- Tripulación ----
+    const esc3 = new T.Scene(), camP = new T.PerspectiveCamera(26, 1, .1, 200);
+    esc3.environment = entorno;
+    const clave = new T.DirectionalLight(0xfff0dc, 2.3); clave.position.set(3.5, 6, 5); clave.castShadow = true;
+    clave.shadow.mapSize.set(1024, 1024); Object.assign(clave.shadow.camera, { left: -5, right: 5, top: 5, bottom: -2, far: 20 }); clave.shadow.normalBias = .03;
+    const contra = new T.DirectionalLight(colorSable, 2.6); contra.position.set(-4, 3, -5);
+    const contra2 = new T.DirectionalLight(0xff9a5c, 1.4); contra2.position.set(5, 2, -4);
+    esc3.add(clave, contra, contra2, new T.HemisphereLight(0x8fb4e8, 0x2a1d18, .45));
+    const base = grupo(esc3);
+    pon(base, new T.CylinderGeometry(1, 1.06, .12, 72), mat(0x39434f, .42, .85, { bumpScale: .012 }), 0, -.07);
+    const mAro = luz(colorSable, 1.8);
+    const aro = pon(base, new T.TorusGeometry(.94, .012, 8, 96), mAro, 0, 0); aro.rotation.x = Math.PI / 2;
+    const aro2 = pon(base, new T.TorusGeometry(.62, .006, 8, 80), mAro, 0, 0); aro2.rotation.x = Math.PI / 2;
+
+    function brazo(padre, lado, x, y, m, mMano, k = 1) {
+        const h = grupo(padre, lado * x, y, 0);
+        pon(h, hueso(.088 * k, .068 * k, .27 * k), m);
+        const c = grupo(h, 0, -.29 * k, 0);
+        pon(c, hueso(.066 * k, .05 * k, .23 * k), m);
+        pon(c, esfera, mMano, 0, -.3 * k, .01, .052 * k, .075 * k, .04 * k);
+        const p = pon(c, esfera, mMano, -lado * .04 * k, -.275 * k, .03, .018 * k, .042 * k, .02 * k); p.rotation.z = -lado * .5;
+        return { h, c, lado };
+    }
+    const saludo = (b, t, a, reposo = .14) => { b.h.rotation.z = b.lado * (reposo + a * 2.25); b.c.rotation.z = b.lado * a * (.45 + Math.sin(t * 9) * .35); b.c.rotation.x = -.18 * (1 - a); };
+    function tunica(pts, pliegues, prof, m) {
+        const g = torno(pts, 96), p = g.attributes.position, alto = pts[pts.length - 1][1];
+        for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + prof * (1 - y / alto) * (Math.sin(a * pliegues + y * 2) + .5 * Math.sin(a * (pliegues + 6) - y * 3)); p.setXYZ(i, x * k, y, z * k * .86); }
+        g.computeVertexNormals(); return new T.Mesh(g, m);
+    }
+    const sombra = o => { o.castShadow = o.receiveShadow = true; return o; };
+
+    function crearNara() {
+        const g = grupo(), traje = mat(0x1f7f86, .72, .02, { bumpScale: .015 }), crema = mat(0xe9dfc8, .5, .05), piel = mat(0x4a3428, .8), metal = mat(0xaab4c0, .28, .95);
+        [-1, 1].forEach(s => {
+            pon(g, hueso(.125, .09, .4), traje, s * .125, .84); pon(g, hueso(.092, .075, .34), traje, s * .135, .44);
+            pon(g, torno([[.075, 0], [.108, .03], [.1, .2], [.112, .3], [.09, .31]]), piel, s * .135, .02); pon(g, esfera, piel, s * .135, .055, .07, .085, .055, .15);
+            pon(g, esfera, crema, s * .135, .46, .065, .075, .09, .05);
+        });
+        const t = grupo(g, 0, .84);
+        pon(t, torno([[.02, -.06], [.19, 0], [.185, .12], [.2, .26], [.235, .42], [.19, .55], [.08, .61], [0, .61]]), traje, 0, 0, 0, 1, 1, .72);
+        pon(t, torno([[.195, 0], [.208, .02], [.208, .06], [.195, .08]]), piel, 0, .02, 0, 1, 1, .76);
+        pon(t, new T.BoxGeometry(.24, .17, .07), crema, 0, .35, .165); [[-.07, 0xff7a5c], [0, 0xffd94a], [.07, 0x6fffc0]].forEach(([x, c]) => pon(t, esfera, luz(c), x, .37, .203, .014));
+        pon(t, new T.BoxGeometry(.32, .4, .15), crema, 0, .32, -.21); [-1, 1].forEach(s => { pon(t, hueso(.062, .062, .3), metal, s * .12, .46, -.31); });
+        const bI = brazo(t, -1, .255, .5, traje, piel), bD = brazo(t, 1, .255, .5, traje, piel);
+        [bI, bD].forEach(b => { pon(b.h, esfera, crema, 0, .01, 0, .115, .095, .11); pon(b.c, torno([[.066, -.2], [.075, -.18], [.079, -.08], [.07, -.06]]), crema); });
+        const bufanda = mat(0xf0a13a, .95, 0, { bumpScale: .025 });
+        const b1 = pon(t, new T.TorusGeometry(.125, .052, 14, 36), bufanda, 0, .6); b1.rotation.x = Math.PI / 2;
+        const cola = pon(t, new T.BoxGeometry(.11, .46, .025, 2, 14, 1), bufanda, -.13, .42, -.36);
+        const pc = cola.geometry.attributes.position, y0 = Float32Array.from(pc.array);
+        const c = grupo(t, 0, .82);
+        pon(c, esfera, crema, 0, 0, 0, .185, .195, .19); pon(c, esfera, mat(0xd99a3c, .07, 1, { bumpScale: 0 }), 0, .005, .05, .15, .128, .158);
+        const marco = pon(c, new T.TorusGeometry(.15, .013, 10, 48), piel, 0, .005, .105, 1, .86, 1);
+        [-1, 1].forEach(s => { const o = pon(c, new T.CylinderGeometry(.05, .05, .04, 24), metal, s * .185); o.rotation.z = Math.PI / 2; });
+        pon(c, new T.CylinderGeometry(.005, .007, .22, 8), metal, .2, .13); pon(c, esfera, luz(0x6fffc0, 2), .2, .25, 0, .014);
+        return { g, alto: 1.86, c, anim(t2, a) {
+            t.position.y = .84 + Math.sin(t2 * 1.6) * .006; t.rotation.y = Math.sin(t2 * .7) * .04; saludo(bD, t2, a); saludo(bI, t2, 0);
+            for (let i = 0; i < pc.count; i++) { const k = (.23 - y0[i * 3 + 1]) / .46; pc.setZ(i, y0[i * 3 + 2] - k * .1 + Math.sin(t2 * 4 - k * 4) * .05 * k); pc.setX(i, y0[i * 3] + Math.sin(t2 * 3 - k * 3) * .04 * k); } pc.needsUpdate = true;
+        } };
+    }
+    function crearBront() {
+        const g = grupo(), roca = mat(0x5d5650, .95, 0, { bumpScale: .05 }), clara = mat(0x7d7265, .92, 0, { bumpScale: .05 }), mC = new T.MeshStandardMaterial({ color: 0x3ff0c4, emissive: 0x18c99c, emissiveIntensity: 1.5, roughness: .12 });
+        const cristal = (p, x, y, z, r, h, rx, rz) => { const o = pon(p, new T.ConeGeometry(r, h, 6), mC, x, y, z); o.rotation.set(rx, 0, rz); };
+        [-1, 1].forEach(s => { pon(g, gRoca(.24, 3, s + 5), roca, s * .3, .74, 0, 1, 1.35, 1); pon(g, gRoca(.27, 3, s + 9), clara, s * .33, .3, .03, 1, 1.15, 1.15); });
+        const t = grupo(g, 0, 1.05);
+        pon(t, gRoca(.42, 3, 2), roca, 0, .08, 0, 1.05, .8, .85); pon(t, gRoca(.58, 4, 3), clara, 0, .62, 0, 1.18, .95, .88);
+        pon(t, gRoca(.3, 3, 7), roca, 0, .66, .36, 1.2, 1, .5); cristal(t, 0, .66, .54, .07, .2, Math.PI / 2, 0);
+        [-1, 1].forEach(s => { pon(t, gRoca(.31, 3, 11 + s), roca, s * .68, .92); cristal(t, s * .72, 1.24, -.05, .08, .42, -.2, -s * .35); cristal(t, s * .56, 1.2, -.14, .055, .3, -.4, -s * .1); });
+        cristal(t, 0, 1.12, -.36, .1, .55, -.65, 0);
+        const bs = [-1, 1].map(s => { const h = grupo(t, s * .78, .85), c = grupo(h, s * .05, -.45); pon(h, gRoca(.19, 3, 15 + s), clara, 0, -.22, 0, 1, 1.5, 1); pon(c, gRoca(.27, 3, 20 + s), roca, 0, -.22, .03, 1, 1.35, 1.05); pon(c, gRoca(.2, 3, 25 + s), clara, 0, -.56, .06, 1.05, .9, 1.1); return { h, c, lado: s }; });
+        const c = grupo(t, 0, 1.12, .16);
+        pon(c, gRoca(.27, 4, 30), clara, 0, .06, 0, 1.05, .92, 1); pon(c, gRoca(.2, 3, 33), roca, 0, .15, .12, 1.35, .38, .8); pon(c, gRoca(.17, 3, 36), roca, 0, -.1, .11, 1.25, .6, .9);
+        [-1, 1].forEach(s => { pon(c, esfera, luz(0x7fffe0, 2), s * .095, .055, .225, .03, .022, .02); const h = halo(0x3ff0c4, .16, .7); h.position.set(s * .095, .055, .26); c.add(h); });
+        return { g, alto: 2.55, c, anim(t2, a) { t.position.y = 1.05 + Math.sin(t2 * 1.1) * .014; t.rotation.z = Math.sin(t2 * .55) * .015; mC.emissiveIntensity = 1.3 + Math.sin(t2 * 2) * .5 + a * 2; saludo(bs[1], t2 * .7, a, .1); saludo(bs[0], t2, 0, .1); } };
+    }
+    function crearFaro() {
+        const g = grupo(), f = grupo(g, 0, 1), cobre = mat(0xb5673a, .3, .95, { bumpScale: .01 }), laton = mat(0xd9ad5c, .22, 1), negro = mat(0x10151d, .2, .6);
+        pon(f, new T.CylinderGeometry(.3, .36, .1, 6), cobre, 0, .34); pon(f, new T.ConeGeometry(.33, .26, 6), cobre, 0, .52); pon(f, esfera, laton, 0, .68, 0, .045); const asa = pon(f, new T.TorusGeometry(.09, .014, 10, 32), laton, 0, .78);
+        pon(f, new T.CylinderGeometry(.32, .24, .13, 6), cobre, 0, -.33); pon(f, new T.CylinderGeometry(.2, .09, .2, 24), laton, 0, -.49);
+        for (let i = 0; i < 6; i++) { const a = (i + .5) / 6 * Math.PI * 2 + Math.PI / 6; pon(f, new T.CylinderGeometry(.018, .018, .58, 10), laton, Math.sin(a) * .295, 0, Math.cos(a) * .295); }
+        const vidrio = new T.MeshPhysicalMaterial({ color: 0xffe9bd, transparent: true, opacity: .2, roughness: .04, metalness: 0, clearcoat: 1, side: T.DoubleSide, depthWrite: false });
+        const v = pon(f, new T.CylinderGeometry(.285, .285, .56, 6, 1, true), vidrio); v.castShadow = false;
+        const llama = pon(f, torno([[0, -.17], [.075, -.11], [.09, -.02], [.055, .1], [.018, .2], [0, .25]], 24), luz(0xffc25a, 2.4), 0, -.05, -.03); llama.castShadow = false;
+        const brillo = halo(0xffb347, 1.25, .75); f.add(brillo); const foco = new T.PointLight(0xffb55c, 2.2, 4, 2); f.add(foco);
+        const c = grupo(f); pon(c, new T.BoxGeometry(.36, .13, .05), negro, 0, .1, .3);
+        const ojos = [-1, 1].map(s => pon(c, esfera, luz(0xfff0b8, 2), s * .085, .1, .33, .033, .042, .012));
+        const bs = [-1, 1].map(s => { const h = grupo(f, s * .37, -.28), k = grupo(h, 0, -.2); pon(f, esfera, laton, s * .35, -.28, 0, .05); pon(h, new T.CylinderGeometry(.018, .018, .2, 10), laton, 0, -.1); pon(k, esfera, cobre, 0, 0, 0, .034); pon(k, new T.CylinderGeometry(.016, .016, .18, 10), laton, 0, -.09); for (let i = -1; i < 2; i++) { const d = pon(k, new T.ConeGeometry(.014, .09, 8), cobre, i * .025, -.22); d.rotation.z = Math.PI + i * .3; } return { h, c: k, lado: s }; });
+        const empuje = halo(0x6fd3ff, .5, .9); empuje.position.y = -.68; f.add(empuje);
+        return { g, alto: 1.95, c, anim(t2, a) { f.position.y = 1 + Math.sin(t2 * 1.8) * .06; f.rotation.z = Math.sin(t2 * .9) * .05; asa.rotation.y = t2; const p = .9 + Math.sin(t2 * 11) * .06 + Math.sin(t2 * 17) * .04 + a * .3; llama.scale.set(p, p * 1.04, p); brillo.scale.setScalar(1.25 * p); foco.intensity = 2.2 * p; const parp = t2 % 4.2 < .13 ? .1 : 1; ojos.forEach(o => { o.scale.y = .042 * parp; }); saludo(bs[1], t2, a, .3); saludo(bs[0], t2, 0, .3); } };
+    }
+    function crearOlen() {
+        const g = grupo(), tela = mat(0x35407f, .88, .02, { bumpScale: .02 }), dorado = mat(0xe0b35a, .28, .95), piel = mat(0x8a78c4, .48, .02, { bumpScale: .01 }), manto = mat(0x1e2450, .9);
+        g.add(sombra(tunica([[.47, .01], [.45, .05], [.36, .35], [.25, .78], [.19, 1.04], [.23, 1.28], [.2, 1.44], [.07, 1.5]], 13, .1, tela)));
+        const cp = tunica([[.4, .72], [.36, .95], [.31, 1.25], [.22, 1.43], [.1, 1.5]], 9, .14, manto); g.add(sombra(cp));
+        pon(g, torno([[.198, 1], [.215, 1.02], [.215, 1.08], [.202, 1.1]]), dorado, 0, 0, 0, 1, 1, .88);
+        const col = pon(g, new T.TorusGeometry(.12, .02, 10, 40), dorado, 0, 1.49); col.rotation.x = Math.PI / 2;
+        pon(g, hueso(.05, .06, .18), piel, 0, 1.64);
+        const c = grupo(g, 0, 1.72);
+        pon(c, esfera, piel, 0, .06, 0, .13, .2, .145); pon(c, esfera, piel, 0, -.06, .03, .085, .1, .1); pon(c, esfera, piel, 0, .015, .135, .017, .042, .022);
+        [-1, 1].forEach(s => { const o = pon(c, esfera, mat(0x0a0716, .03, .3, { bumpScale: 0 }), s * .062, .05, .106, .036, .052, .028); o.rotation.z = -s * .35; pon(c, esfera, luz(0xd9ccff, 2), s * .055, .068, .131, .008); const b = pon(c, esfera, piel, s * .065, .115, .115, .042, .012, .018); b.rotation.z = s * .22; });
+        const boca = pon(c, esfera, mat(0x5b4690, .6), 0, -.085, .12, .028, .007, .01);
+        const puntas = [];
+        for (let i = 0; i < 9; i++) { const a = (i - 4) / 4 * 1.25, k = grupo(c, Math.sin(a) * .1, .12 + Math.cos(a) * .1, -.06); k.rotation.set(-.35, 0, -a * .95); const l = .3 - Math.abs(i - 4) * .025; pon(k, torno([[.027, 0], [.024, l * .4], [.03, l * .55], [.012, l * .9], [0, l]], 14), piel); const p = pon(k, esfera, luz(0xff8fd0, 1.7), 0, l, 0, .018); puntas.push(p); }
+        const bI = brazo(g, -1, .22, 1.38, tela, piel, .95), bD = brazo(g, 1, .22, 1.38, tela, piel, .95);
+        const bac = grupo(g, .52, 0, .22); pon(bac, new T.CylinderGeometry(.014, .02, 1.75, 14), dorado, 0, .9);
+        const media = pon(bac, new T.TorusGeometry(.14, .013, 10, 48, Math.PI * 1.4), dorado, 0, 1.92); media.rotation.z = -Math.PI * 1.2;
+        const orbe = pon(bac, esfera, luz(0xfff2c4, 2.2), 0, 1.92, 0, .06), hO = halo(0xffd98a, .75, .9); hO.position.y = 1.92; bac.add(hO); const lO = new T.PointLight(0xffe0a0, 1.6, 3, 2); lO.position.y = 1.92; bac.add(lO);
+        const anil = [0, 1].map(i => { const o = pon(bac, new T.TorusGeometry(.095 + i * .022, .004, 6, 48), dorado, 0, 1.92); return o; });
+        return { g, alto: 2.2, c, anim(t2, a) {
+            bD.h.rotation.set(-.72, 0, .5); bD.c.rotation.set(-.55, 0, .12); saludo(bI, t2, a * .8, .16); orbe.position.y = hO.position.y = 1.92 + Math.sin(t2 * 1.5) * .012; hO.scale.setScalar(.75 + Math.sin(t2 * 2.4) * .07 + a * .5);
+            anil[0].rotation.set(t2, t2 * .6, 0); anil[1].rotation.set(-t2 * .7, t2, 0); cp.rotation.y = Math.sin(t2 * .6) * .03; puntas.forEach((p, i) => p.scale.setScalar(.016 + Math.sin(t2 * 2 + i) * .004));
+        } };
+    }
+    function pelaje(padre, x, y, z, rx, ry, rz, n, largo, c1, c2) {
+        const m = new T.InstancedMesh(new T.ConeGeometry(.011, largo, 4), new T.MeshStandardMaterial({ roughness: .85, metalness: 0 }), n), o = new T.Object3D(), up = new T.Vector3(0, 1, 0), d = new T.Vector3(), col = new T.Color(), A = new T.Color(c1), B = new T.Color(c2);
+        for (let i = 0; i < n; i++) { const h = 1 - 2 * (i + .5) / n, a = i * 2.39996, s = Math.sqrt(1 - h * h); const ux = Math.cos(a) * s, uz = Math.sin(a) * s; o.position.set(ux * rx, h * ry, uz * rz); d.set(ux / rx, h / ry, uz / rz).normalize(); d.y -= .35; d.z -= .65; d.x += (Math.random() - .5) * .3; d.normalize(); o.quaternion.setFromUnitVectors(up, d); o.scale.set(1, .7 + Math.random() * .6, 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.copy(A).lerp(B, Math.max(0, -h) * .9 + Math.random() * .25)); }
+        m.position.set(x, y, z); m.castShadow = true; m.frustumCulled = false; padre.add(m); return m;
+    }
+    function crearKiro() {
+        const g = grupo(), q = tactil ? .55 : 1, azul = mat(0x3a57b8, .85), crema = mat(0xf2dfc4, .85), t = grupo(g, 0, .36);
+        const L = (p, x, y, z, a, b, c, n, l = .085) => { pon(p, esfera, azul, x, y, z, a, b, c); pelaje(p, x, y, z, a, b, c, Math.round(n * q), l, 0x4668d6, 0xf4e2ca); };
+        L(t, 0, 0, -.05, .17, .16, .27, 1500);
+        const patas = []; [.13, -.05, -.23].forEach((z, i) => [-1, 1].forEach(s => { const p = grupo(t, s * .11, -.07, z); pon(p, hueso(.052, .032, .2), azul); pon(p, esfera, crema, 0, -.235, .02, .042, .032, .056); patas.push({ p, f: i * 2 + (s > 0 ? 1 : 0) * Math.PI }); }));
+        const c = grupo(t, 0, .2, .24); L(c, 0, 0, 0, .165, .15, .15, 1200, .06);
+        pon(c, esfera, crema, 0, -.05, .125, .072, .052, .07); pon(c, esfera, mat(0x1c1424, .15), 0, -.028, .195, .022, .016, .014);
+        const ojos = [-1, 1].map(s => { const o = grupo(c, s * .075, .03, .13); pon(o, esfera, mat(0x120a20, .02, .1, { bumpScale: 0 }), 0, 0, 0, .043, .05, .03); pon(o, esfera, luz(0xffffff, 1.6), .012, .018, .027, .01); pon(o, esfera, luz(0x7fe9ff, 1.2), -.01, -.014, .026, .006); return o; });
+        const orejas = [-1, 1].map(s => { const o = grupo(c, s * .11, .1, -.02); o.rotation.z = -s * .75; pon(o, torno([[0, 0], [.045, .06], [.06, .15], [.035, .28], [0, .36]], 20), azul, 0, 0, 0, 1, 1, .35); pon(o, torno([[0, .03], [.028, .08], [.038, .15], [.02, .25], [0, .3]], 16), mat(0xf29ab8, .7), 0, 0, .012, 1, 1, .35); return o; });
+        const ant = [-1, 1].map(s => { const o = grupo(c, s * .035, .14, .03); o.rotation.z = -s * .25; pon(o, new T.CylinderGeometry(.004, .007, .19, 8), azul, 0, .095); pon(o, esfera, luz(0x8dfff0, 2), 0, .2, 0, .02); const h = halo(0x5ffff0, .18, .9); h.position.y = .2; o.add(h); return o; });
+        const cola = []; let p = grupo(t, 0, .05, -.3); for (let i = 0; i < 5; i++) { const r = [.06, .085, .1, .085, .055][i]; pelaje(p, 0, 0, 0, r, r, r * 1.2, Math.round(360 * q), .09, i > 3 ? 0x8dfff0 : 0x4668d6, i > 2 ? 0xffffff : 0x6f8bee); pon(p, esfera, azul, 0, 0, 0, r, r, r * 1.2); cola.push(p); p = grupo(p, 0, .055, -.095); }
+        g.scale.setScalar(1.25);
+        return { g, alto: 1.15, c, anim(t2, a) { t.position.y = .36 + Math.abs(Math.sin(t2 * 7)) * .17 * a + Math.sin(t2 * 2.4) * .007; cola.forEach((k, i) => { k.rotation.y = Math.sin(t2 * (3 + a * 6) - i * .5) * (.18 + a * .15); k.rotation.x = .16; }); orejas.forEach((o, i) => { o.rotation.x = Math.sin(t2 * 1.3 + i) * .09; }); ant.forEach((o, i) => { o.rotation.x = Math.sin(t2 * 2.2 + i * 1.4) * .16; }); patas.forEach(k => { k.p.rotation.x = Math.sin(t2 * 14 + k.f) * .45 * a; }); const z = t2 % 3.4 < .12 ? .1 : 1; ojos.forEach(o => { o.scale.y = z; }); c.rotation.z = Math.sin(t2 * .8) * .09; } };
+    }
+    function crearUmbra() {
+        const g = grupo(), tela = mat(0x120e1c, .82, .1, { bumpScale: .025 }), obs = mat(0x1a1426, .08, .85, { flatShading: true, bumpScale: 0 }), vio = luz(0xb46cff, 2);
+        const k = grupo(g), tn = tunica([[.62, .02], [.5, .12], [.36, .5], [.25, 1], [.2, 1.3], [.3, 1.6], [.22, 1.8], [.05, 1.86]], 17, .16, tela); k.add(sombra(tn));
+        [-1, 1].forEach(s => { for (let i = 0; i < 4; i++) { const o = pon(k, new T.ConeGeometry(.055 - i * .007, .46 - i * .06, 4), obs, s * (.27 + i * .075), 1.82 - i * .07, -.03); o.rotation.z = -s * (.4 + i * .3); } });
+        pon(k, new T.OctahedronGeometry(.07), vio, 0, 1.5, .28, 1, 1.5, .5); const hp = halo(0x9b4dff, .7, .7); hp.position.set(0, 1.5, .32); k.add(hp);
+        const c = grupo(k, 0, 2.12); pon(c, new T.OctahedronGeometry(.17, 1), obs, 0, 0, 0, .85, 1.45, .8);
+        [[-.06, .07], [.065, .085], [0, .01], [-.04, -.07], [.05, -.095]].forEach(([x, y], i) => { const o = pon(c, esfera, luz(0xe2c4ff, 2.4), x, y, .128, i < 2 ? .015 : .008); const h = halo(0xb46cff, i < 2 ? .14 : .07, .9); h.position.set(x, y, .14); c.add(h); });
+        const cor = grupo(k, 0, 2.3), esq = []; for (let i = 0; i < 9; i++) { const o = pon(cor, new T.OctahedronGeometry(.05), i % 3 ? obs : vio, 0, 0, 0, .6, 2.4 + (i % 2) * 1.4, .6); esq.push(o); }
+        const bs = [-1, 1].map(s => brazo(k, s, .3, 1.62, tela, obs, 1.12));
+        const humo = []; for (let i = 0; i < 9; i++) { const h = halo(0x5a2b9c, .8, .22); humo.push(h); g.add(h); }
+        return { g, alto: 2.75, c, anim(t2, a) { k.position.y = .07 + Math.sin(t2 * .9) * .045; tn.rotation.y = Math.sin(t2 * .4) * .06; cor.rotation.y = t2 * (.45 + a * 3); esq.forEach((o, i) => { const q = i / 9 * Math.PI * 2, r = .27 + a * .22 + Math.sin(t2 * 1.6 + i) * .02; o.position.set(Math.cos(q) * r, Math.sin(t2 * 1.2 + i * 2) * .05, Math.sin(q) * r); }); bs.forEach(b => { b.h.rotation.set(-.25 - a * .7, 0, b.lado * (.3 + a * .55)); b.c.rotation.x = -.6; }); humo.forEach((h, i) => { const q = i / 9 * 6.28 + t2 * .3; h.position.set(Math.cos(q) * .55, .1 + Math.sin(t2 + i) * .07, Math.sin(q) * .4); }); } };
+    }
+    const crew = [crearNara, crearBront, crearFaro, crearOlen, crearKiro, crearUmbra].map(f => { const p = f(); p.a = 0; p.fin = 0; esc3.add(p.g); return p; });
+    const FILA = [[-1.2, .15], [-2.55, -.55], [-.1, -.75], [1.2, .1], [.05, .85], [2.6, -.6]];
+
+    // ---- Tamaño, puntero y ciclo ----
+    let W, H, mitad = 60;
+    function medir() {
+        W = innerWidth; H = innerHeight;
+        R.setPixelRatio(ratio); R.setSize(W, H, false);
+        camE.aspect = camP.aspect = W / H; camE.updateProjectionMatrix();
+        mitad = Math.tan(27.5 * Math.PI / 180) * 90 * camE.aspect;
+        gigante.position.set(Math.min(62, mitad * .74), 17, -90);
+        oceano.position.set(-mitad * .84, 34, -120);
+        portal.position.set(-Math.min(58, mitad * .72), -9, -78); portal.rotation.set(.1, .6, 0);
+        gigante.scale.setScalar(W < 700 ? .62 : 1);
+    }
+    addEventListener('resize', medir); medir();
+    const raton = { x: 0, y: 0 }, mira = { x: 0, y: 0 };
+    addEventListener('pointermove', e => { raton.x = e.clientX / W * 2 - 1; raton.y = e.clientY / H * 2 - 1; });
+    const rayo = new T.Raycaster(), vec = new T.Vector3();
+    let giro = 0, giroV = 0, arrastre = null, entrada = 1, modoPrev = '', vel = .12, t = 0, ant = performance.now(), cuadros = 0, suma = 0;
+    $('v-crew').addEventListener('pointerdown', e => { arrastre = e.clientX; });
+    addEventListener('pointermove', e => { if (arrastre !== null) { giroV = (e.clientX - arrastre) * .011; giro += giroV; arrastre = e.clientX; } });
+    ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { arrastre = null; }));
+    const activar = i => { crew[i].fin = t + 2.4; };
+    $('v-hero').addEventListener('click', e => {
+        rayo.setFromCamera({ x: e.clientX / W * 2 - 1, y: 1 - e.clientY / H * 2 }, camP);
+        const toque = rayo.intersectObjects(crew.map(c => c.g), true).find(h => h.object.isMesh);
+        if (!toque) return;
+        let o = toque.object; while (o.parent && !crew.some(c => c.g === o)) o = o.parent;
+        const i = crew.findIndex(c => c.g === o);
+        if (i >= 0) { activar(i); sonar('bien'); avisar(`${TRIPULACION[i].nombre}: ${TRIPULACION[i].virtud}`); }
+    });
+
+    function ventana() {
+        const [id, i] = { 'hero-section': ['v-hero', -1], 'crew-section': ['v-crew', crewSel], 'user-approved-section': ['v-comp', companero] }[seccionActual] || [];
+        if (!id || isJumping) return null;
+        const r = $(id).getBoundingClientRect();
+        return r.width < 5 || r.bottom < 0 || r.top > H ? null : { r, i, id };
+    }
+    function cuadro(ahora) {
+        requestAnimationFrame(cuadro);
+        const real = Math.min(.05, (ahora - ant) / 1000), dt = REDUCE ? 0 : real; ant = ahora; t += dt;
+        // Si el equipo va lento, baja la resolución automáticamente
+        suma += real; if (++cuadros === 90) { if (suma / 90 > .034 && ratio > .8) { ratio = Math.max(.75, ratio * .75); R.shadowMap.enabled = false; clave.castShadow = false; medir(); } cuadros = 0; suma = 0; }
+
+        vel += ((isJumping ? 11 : REDUCE ? 0 : .12) - vel) * .07;
+        const largo = Math.max(0, vel - .3) * 5;
+        for (let i = 0; i < nE; i++) { const a = i * 3, b = i * 6; let z = pE[a + 2] + vel; if (z > 2) z -= 300; pE[a + 2] = z; lE[b] = lE[b + 3] = pE[a]; lE[b + 1] = lE[b + 4] = pE[a + 1]; lE[b + 2] = z; lE[b + 5] = z - largo; }
+        gE.attributes.position.needsUpdate = gL.attributes.position.needsUpdate = true;
+        lineas.material.opacity = Math.min(1, largo / 14);
+        tunel.visible = vel > 2; tunel.material.uniforms.a.value = Math.max(0, Math.min(1, (vel - 3) / 6)); tunel.material.uniforms.t.value = t;
+        mira.x += (raton.x - mira.x) * .05; mira.y += (raton.y - mira.y) * .05;
+        if (!REDUCE) camE.rotation.set(-mira.y * .035, -mira.x * .055, isJumping ? Math.sin(t * 30) * .006 : 0);
+        gBola.rotation.y = t * .025; oBola.rotation.y = t * .035; portal.rotation.z = t * .08; velo.material.uniforms.t.value = t;
+        dA.forEach((d, i) => { d.x += d.v * dt; if (d.x > 100) d.x = -100; ob.position.set(d.x, d.y, d.z); ob.rotation.set(d.r + t * d.v * .4, t * d.v * .3, d.r); ob.scale.setScalar(d.s); ob.updateMatrix(); aster.setMatrixAt(i, ob.matrix); }); aster.instanceMatrix.needsUpdate = true;
+        naves.forEach((n, i) => {
+            n.t = (n.t + dt * n.v) % 1; const amp = -n.z * .52 * camE.aspect + 14, f = q => vec.set((q * 2 - 1) * amp * n.d, n.y + Math.sin(q * 7 + i) * 3, n.z + Math.sin(q * 5 + i * 2) * 8);
+            n.g.position.copy(f(n.t)); n.g.lookAt(f(n.t + .01)); n.g.rotateZ(Math.sin(n.t * 9 + i) * .55); n.g.scale.setScalar(n.s);
+        });
+        R.setScissorTest(false); R.setViewport(0, 0, W, H); R.clear(); R.render(esp, camE);
+
+        const v = ventana();
+        if (!v) return;
+        const uno = v.i >= 0, modo = v.id + v.i;
+        if (modo !== modoPrev) { modoPrev = modo; entrada = uno ? 0 : 1; giro = 0; }
+        entrada += (1 - entrada) * (REDUCE ? 1 : .08);
+        if (arrastre === null) { giro += giroV; giroV *= .93; }
+        crew.forEach((c, i) => {
+            c.g.visible = !uno || i === v.i; if (!c.g.visible) return;
+            c.a += ((t < c.fin ? 1 : 0) - c.a) * .1;
+            if (uno) { c.g.position.set(0, 0, 0); c.g.rotation.y = giro + (1 - entrada) * 5 + Math.sin(t * .5) * .16; }
+            else { c.g.position.set(FILA[i][0], 0, FILA[i][1]); c.g.rotation.y = -FILA[i][0] * .1; }
+            const esKiro = i === 4 ? 1.25 : 1; c.g.scale.setScalar(esKiro * (uno ? .3 + .7 * entrada : 1));
+            c.anim(t + i * 1.7, c.a);
+            c.c.rotation.y += (Math.max(-.7, Math.min(.7, mira.x * .7 - (uno ? 0 : FILA[i][0] * .12))) - c.c.rotation.y) * .1; c.c.rotation.x = mira.y * .18;
+        });
+        const asp = v.r.width / v.r.height, alto = uno ? Math.max(crew[v.i].alto * 1.28, 1.7 / asp) : Math.max(3.2, 5.1 / asp);
+        base.scale.set(uno ? 1 : 3.9, 1, uno ? 1 : 1.75);
+        const dist = alto * H / v.r.height / (2 * Math.tan(13 * Math.PI / 180)), cy = alto * .43, cx = uno || asp > 2.1 ? 0 : Math.sin(t * .22) * 1.25;
+        camP.position.set(cx, cy + dist * .075, dist); camP.lookAt(cx, cy, 0);
+        camP.setViewOffset(W, H, W / 2 - (v.r.left + v.r.width / 2), H / 2 - (v.r.top + v.r.height / 2), W, H);
+        R.clearDepth(); R.setScissorTest(true); R.setScissor(v.r.left, H - v.r.bottom, v.r.width, v.r.height);
+        R.render(esc3, camP); R.setScissorTest(false);
+    }
+    requestAnimationFrame(cuadro);
+    return { activar, acento(c) { contra.color.set(c); mAro.color.set(c).multiplyScalar(1.8); tunel.material.uniforms.c.value.set(c); } };
 }
-addEventListener('resize', () => { initStars(); if (REDUCE) animateStars(); });
-initStars();
-animateStars();
+try { mundo = crearMundo(); } catch (e) { console.warn('3D no disponible:', e); document.body.classList.add('sin3d'); $('hyperspace').style.display = 'none'; }
 
 function executeJumpSequence(cb) {
     if (isJumping) return;
     if (REDUCE) { cb(); return; }
     isJumping = true;
     sonar('salto');
-    canvas.style.zIndex = '9995';
-    targetSpeed = 85;
-    setTimeout(() => { $('flash-overlay').style.opacity = '1'; }, 900);
-    setTimeout(cb, 1100);
-    setTimeout(() => {
-        $('flash-overlay').style.opacity = '0';
-        targetSpeed = .5;
-        canvas.style.zIndex = '-1';
-        isJumping = false;
-    }, 1300);
+    const c = $('hyperspace');
+    c.style.zIndex = '9995';
+    setTimeout(() => { $('flash-overlay').style.opacity = '1'; }, 1150);
+    setTimeout(() => { try { cb(); } finally { c.style.zIndex = '-1'; isJumping = false; $('flash-overlay').style.opacity = '0'; } }, 1350);
 }
-if (!REDUCE) addEventListener('pointermove', e => {
-    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
-    document.querySelectorAll('.planeta').forEach(p => { p.style.transform = `translate(${x * p.dataset.prof}px, ${y * p.dataset.prof}px)`; });
-});
 
 // ============================================================
-// SONIDO Y SABLE
+// MÚSICA, EFECTOS Y SABLE
 // ============================================================
-let sonidoOn = leer('sonido', true), audioCtx = null;
+let sonidoOn = false, aBordo = false, audioCtx = null, volumen = leer('volumen', 45), fundido = null;
+const musica = $('bg-audio');
+$('volumen').value = volumen;
+musica.addEventListener('playing', () => $('musica').classList.add('sonando'));
+musica.addEventListener('pause', () => $('musica').classList.remove('sonando'));
+function tocarMusica() {
+    clearInterval(fundido);
+    musica.volume = 0;
+    musica.play().then(() => {
+        fundido = setInterval(() => { const meta = volumen / 100; musica.volume = Math.min(meta, musica.volume + .02); if (musica.volume >= meta) clearInterval(fundido); }, 60);
+    }).catch(e => {
+        console.error('Música:', e);
+        avisar(musica.error ? 'No se encontró "FOUND SOUND.mp3". Debe estar junto al index.html.' : 'Toca el botón de música para reproducirla.', 'error');
+    });
+}
+function pintarSonido() { $('sound-fab').innerHTML = `<i class="fas ${sonidoOn ? 'fa-volume-high' : 'fa-volume-xmark'}"></i>`; }
+function alternarSonido() { sonidoOn = !sonidoOn; clearInterval(fundido); sonidoOn ? tocarMusica() : musica.pause(); pintarSonido(); }
+function cambiarVolumen(v) { volumen = +v; guardar('volumen', volumen); clearInterval(fundido); musica.volume = volumen / 100; if (!sonidoOn && volumen > 0) { sonidoOn = true; musica.play().catch(() => {}); pintarSonido(); } }
+function abordar(conMusica) {
+    if (aBordo) return;
+    aBordo = true;
+    sonidoOn = conMusica;
+    pintarSonido();
+    if (conMusica) tocarMusica();
+    sonar('puerta');
+    $('compuertas').classList.add('abierta');
+    setTimeout(() => { $('compuertas').remove(); if (mundo) mundo.activar(0); }, REDUCE ? 0 : 1900);
+}
 function sonar(tipo) {
     if (!sonidoOn) return;
     try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const [onda, f1, f2, dur, vol] = { sable: ['sawtooth', 70, 150, .5, .05], salto: ['sawtooth', 60, 620, 1.1, .035], golpe: ['square', 720, 170, .12, .04], bien: ['sine', 520, 880, .22, .06] }[tipo];
+        const [onda, f1, f2, dur, vol] = { sable: ['sawtooth', 70, 150, .5, .05], salto: ['sawtooth', 50, 720, 1.3, .035], golpe: ['square', 720, 170, .12, .04], bien: ['sine', 520, 880, .22, .06], puerta: ['sawtooth', 95, 32, 1.5, .07] }[tipo];
         const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
         o.type = onda;
         o.frequency.setValueAtTime(f1, t);
@@ -918,23 +1337,13 @@ function sonar(tipo) {
         o.start(t); o.stop(t + dur);
     } catch (e) {}
 }
-const musica = $('bg-audio');
-musica.volume = .15;
-function pintarSonido() { $('sound-fab').innerHTML = `<i class="fas ${sonidoOn ? 'fa-volume-high' : 'fa-volume-xmark'}"></i>`; }
-function alternarSonido() {
-    sonidoOn = !sonidoOn;
-    guardar('sonido', sonidoOn);
-    sonidoOn ? musica.play().catch(() => {}) : musica.pause();
-    pintarSonido();
-}
-document.addEventListener('click', e => { if (sonidoOn && musica.paused && !e.target.closest('#sound-fab')) musica.play().catch(() => {}); });
-pintarSonido();
-
 function elegirSable(nombre) {
-    colorSable = SABLES[nombre] || SABLES.azul;
+    if (!SABLES[nombre]) nombre = 'azul';
+    colorSable = SABLES[nombre];
     document.documentElement.style.setProperty('--accent', colorSable);
     document.documentElement.style.setProperty('--glow', colorSable + '59');
     document.querySelectorAll('#saber-colores button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === nombre));
+    if (mundo) mundo.acento(colorSable);
     guardar('sable', nombre);
 }
 $('saber-colores').innerHTML = Object.entries(SABLES).map(([n, c]) => `<button data-c="${n}" style="background:${c}" aria-label="Sable ${n}" title="Sable ${n}" onclick="elegirSable('${n}');sonar('sable')"></button>`).join('');
@@ -945,6 +1354,7 @@ function alternarSable() { $('saber-dock').classList.toggle('on'); sonar('sable'
 // NAVEGACIÓN
 // ============================================================
 function mostrarSeccion(id) {
+    seccionActual = id;
     document.querySelectorAll('.app-section').forEach(s => { s.style.display = s.id === id ? 'block' : 'none'; });
     $('hero-section').style.display = id === 'hero-section' ? 'flex' : 'none';
     $(id).scrollTop = 0;
@@ -978,6 +1388,23 @@ function logout() {
 function abrirCrawl() { $('crawl').classList.add('activo'); $('crawl-cerrar').focus(); }
 function cerrarCrawl() { $('crawl').classList.remove('activo'); }
 $('crawl-texto').addEventListener('animationend', () => { if (!REDUCE) cerrarCrawl(); });
+
+// ---- Tripulación ----
+function verTripulacion() { executeJumpSequence(() => { mostrarSeccion('crew-section'); pintarCrew(0); }); }
+function pintarCrew(i) {
+    crewSel = i;
+    const p = TRIPULACION[i], f = $('crew-ficha');
+    f.innerHTML = `<div class="crew-nombre">${p.nombre}</div><p class="nota">${p.rol}</p><span class="crew-virtud">${p.virtud}</span><p style="font-size:1.12rem">${p.desc}</p>`;
+    f.classList.remove('cambio'); void f.offsetWidth; f.classList.add('cambio');
+    $('crew-puntos').innerHTML = TRIPULACION.map((x, n) => `<button aria-pressed="${n === i}" onclick="pintarCrew(${n});sonar('bien')">${x.nombre.replace('Maestra ', '').split(' ')[0]}</button>`).join('');
+    $('btn-companero').classList.toggle('oculto', i === 5);
+    $('btn-companero').textContent = i === companero ? 'Es tu compañero' : 'Elegir como compañero';
+}
+function saludarCrew() { if (mundo) mundo.activar(crewSel); sonar('bien'); }
+function elegirCompanero() { companero = crewSel; guardar('companero', companero); pintarCrew(crewSel); saludarCrew(); avisar(`${TRIPULACION[companero].nombre} te acompañará en tu panel.`, 'ok'); }
+function pintarCompanero() { $('comp-nombre').textContent = TRIPULACION[companero].nombre; $('comp-frase').textContent = TRIPULACION[companero].frase; }
+function siguienteCompanero() { companero = (companero + 1) % 5; guardar('companero', companero); pintarCompanero(); if (mundo) mundo.activar(companero); sonar('bien'); }
+$('v-comp').addEventListener('click', () => { if (mundo) mundo.activar(companero); sonar('bien'); });
 
 function abrirModal(titulo, html) {
     $('modal-titulo').textContent = titulo;
@@ -1119,9 +1546,11 @@ async function loginUser() {
         currentUser = reg;
         mostrarSeccion('user-approved-section');
         $('chat-fab').style.display = 'flex';
+        pintarCompanero();
         renderUserDashboard();
         abrirTab(document.querySelector('[data-tab="u-pase"]'));
         iniciarTiempoReal();
+        if (mundo) mundo.activar(companero);
     });
 }
 function loginAdmin() {
@@ -1141,14 +1570,20 @@ function loginAdmin() {
 // ============================================================
 // SALA DEL CONSEJO
 // ============================================================
+function contar(id, meta) {
+    const e = $(id), ini = +e.innerText || 0, t0 = performance.now();
+    if (REDUCE || ini === meta) { e.innerText = meta; return; }
+    e.dataset.meta = meta;
+    (function paso() { if (+e.dataset.meta !== meta) return; const k = Math.min(1, (performance.now() - t0) / 700); e.innerText = Math.round(ini + (meta - ini) * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(paso); })();
+}
 function renderAdminDashboard() {
     const ap = registros.filter(r => r.aprobado);
-    $('stat-total').innerText = registros.length;
-    $('stat-approved').innerText = ap.length;
-    $('stat-pending').innerText = registros.length - ap.length;
-    $('stat-comprobante').innerText = registros.filter(r => r.comprobante).length;
-    $('stat-workshops').innerText = registros.filter(r => talleresDe(r).length).length;
-    $('stat-hospedaje').innerText = ap.filter(r => r.hospedaje === 'Sí').length;
+    contar('stat-total', registros.length);
+    contar('stat-approved', ap.length);
+    contar('stat-pending', registros.length - ap.length);
+    contar('stat-comprobante', registros.filter(r => r.comprobante).length);
+    contar('stat-workshops', registros.filter(r => talleresDe(r).length).length);
+    contar('stat-hospedaje', ap.filter(r => r.hospedaje === 'Sí').length);
     renderTabla();
     renderGraficas(ap);
 }
@@ -1337,6 +1772,7 @@ async function toggleWorkshop(id) {
         aplicarLocal(codigo, { talleresElegidos: nuevos });
         avisar(quitar ? `Quitaste ${LISTA_TALLERES[id]}.` : `Elegiste ${LISTA_TALLERES[id]}.`, 'ok');
         sonar('bien');
+        if (mundo && !quitar) mundo.activar(companero);
     } catch (e) {
         console.error('Error guardando taller:', e);
         avisar('No se pudo guardar tu taller. Intenta de nuevo.', 'error');
@@ -1386,8 +1822,10 @@ function marcarEquipaje(i, si) {
 const credencial = $('user-credential');
 if (!REDUCE) {
     credencial.addEventListener('pointermove', e => {
-        const c = credencial.getBoundingClientRect();
-        credencial.style.transform = `rotateY(${((e.clientX - c.left) / c.width - .5) * 14}deg) rotateX(${(.5 - (e.clientY - c.top) / c.height) * 10}deg)`;
+        const c = credencial.getBoundingClientRect(), x = (e.clientX - c.left) / c.width, y = (e.clientY - c.top) / c.height;
+        credencial.style.transform = `rotateY(${(x - .5) * 18}deg) rotateX(${(.5 - y) * 13}deg)`;
+        credencial.style.setProperty('--mx', x * 100 + '%');
+        credencial.style.setProperty('--my', y * 100 + '%');
     });
     credencial.addEventListener('pointerleave', () => { credencial.style.transform = ''; });
 }
@@ -1411,14 +1849,14 @@ function lanzarBlanco() {
     b.className = 'blanco';
     b.innerHTML = '<i class="fas fa-bolt"></i>';
     b.setAttribute('aria-label', 'Desviar disparo');
-    b.style.left = Math.random() * (arena.clientWidth - 60) + 'px';
-    b.style.top = Math.random() * (arena.clientHeight - 60) + 'px';
+    b.style.left = Math.random() * (arena.clientWidth - 62) + 'px';
+    b.style.top = Math.random() * (arena.clientHeight - 62) + 'px';
     const golpe = () => {
         if (!juego || !b.isConnected) return;
         const c = document.createElement('span');
         c.className = 'corte';
-        c.style.left = b.offsetLeft - 17 + 'px';
-        c.style.top = b.offsetTop + 26 + 'px';
+        c.style.left = b.offsetLeft - 21 + 'px';
+        c.style.top = b.offsetTop + 27 + 'px';
         arena.appendChild(c);
         setTimeout(() => c.remove(), 300);
         b.remove();
@@ -1467,7 +1905,7 @@ function sendUserMessage() {
     let r;
     if (['puta', 'puto', 'mierda', 'pendejo', 'pendeja', 'cabron', 'idiota', 'estupido', 'estupida'].some(w => palabras.includes(w))) r = 'Joven padawan, un Jedi busca la paz y el respeto. Mantengamos una conversación edificante y caritativa.';
     else if (tiene('contrasena', 'hack') || palabras.includes('admin')) r = 'Los archivos del Consejo son reservados. Si necesitas ayuda con tu cuenta, habla con tu coordinador.';
-    else if (tiene('hospedaje', 'dormir', 'hotel')) r = 'El hospedaje está incluido para quienes lo solicitaron. Recuerda traer tu sleeping bag y artículos de aseo personal.';
+    else if (tiene('hospedaje', 'dormir', 'hotel')) r = 'El hospedaje está incluido para quienes lo solicitaron. Recuerda traer artículos de aseo personal.';
     else if (tiene('taller', 'escoger')) r = 'Puedes elegir 2 talleres en la pestaña Talleres. Hay 150 lugares repartidos entre los 9. Si cambias de opinión, quita uno y elige otro.';
     else if (tiene('qr', 'codigo', 'gafete', 'pase')) r = 'Tu código QR está en la pestaña Mi pase. Tócalo para verlo en grande y muéstralo en la entrada. Es personal e intransferible.';
     else if (tiene('donde', 'lugar', 'ubicacion', 'direccion', 'llegar')) r = 'El evento es en Calle Francisco Sarabia No. 511, Col. Fracc Niños Héroes, Irapuato, Guanajuato, C.P. 36660. En la pestaña Evento tienes el mapa.';
@@ -1489,7 +1927,7 @@ function codigoEnURL() {
     const p = location.pathname.split('/validar/')[1];
     return p ? decodeURIComponent(p.replace(/\//g, '')).trim() : null;
 }
-if (codigoEnURL()) mostrarSeccion('validation-section');
+if (codigoEnURL()) { aBordo = true; $('compuertas').remove(); mostrarSeccion('validation-section'); }
 function procesarURLValidacion() {
     const code = codigoEnURL();
     if (!code) return;

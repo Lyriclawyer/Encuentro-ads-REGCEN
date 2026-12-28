@@ -1482,7 +1482,7 @@ document.addEventListener('click', e => {
     if (b.dataset.accion === 'aprobar') approveRegistration(r.codigo, b);
     if (b.dataset.accion === 'ver') openComprobanteModal(r);
     if (b.dataset.accion === 'whatsapp') {
-        const msg = `¡Hola, ${r.nombre}! Tu registro al Encuentro Regional REGCEN fue aprobado. Tu código es ${r.codigo}. Entra a tu panel para ver tu equipo y elegir tus talleres: ${BASE_URL}`;
+        const msg = `¡Hola, ${r.nombre}! Soy Rafael Magaña, parte del Consejo de REGCEN. Tu registro al Encuentro Regional REGCEN fue aprobado. Tu código es ${r.codigo}. Entra a tu panel para ver tu equipo y elegir tus talleres: ${BASE_URL} Cualquier duda, estoy atento.`;
         window.open(`https://wa.me/52${String(r.telefono).replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     }
 });
